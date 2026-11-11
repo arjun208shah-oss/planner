@@ -1,0 +1,1064 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fall '26 Planner</title>
+<meta name="description" content="Arjun's Fall 2026 planner: LS 15, Math 31A and DJS 10A.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#050506">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23050506'/%3E%3Ctext x='16' y='23' font-family='Arial Black,Arial' font-weight='900' font-size='20' text-anchor='middle' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>html{color-scheme:dark}img{max-width:100%}[hidden]{display:none!important}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>
+/* Layout: full-viewport chrome greeting, then a Today snapshot, then the planner (agenda spine + side rail). Matte black panels, mirror-chrome edges. Dark only. */
+:root{
+  color-scheme:dark;
+  --bg0:#050506; --bg1:#111113; --bg2:#17171a; --bg3:#1d1d21;
+  --ink:#fff; --muted:#fff; --line:#2b2c31;
+  /* liquid chrome: bright crown, hard horizon into charcoal, lit rim underneath */
+  --cl-hard:linear-gradient(180deg,#fff 0%,#f3f7fb 34%,#b7bec6 49%,#7d848c 53%,#1f2124 55%,#2c2f33 64%,#70767e 75%,#dfe5ea 83%,#fff 87%,#8b9199 100%);
+  --cl-soft:linear-gradient(180deg,#fff 0%,#fff 30%,#e9eef3 44%,#aab1b9 55%,#5d636a 58%,#6f757d 66%,#c9cfd6 76%,#f4f7fa 84%,#9aa0a8 100%);
+  --cl-dim:linear-gradient(180deg,#b5bbc3 0%,#9299a1 44%,#50555b 57%,#3b3f44 60%,#6a7078 78%,#9ba1a9 100%);
+  --cl-red:linear-gradient(180deg,#ffe9e6 0%,#f0c4be 44%,#a8706a 55%,#6e4541 58%,#8a5a55 66%,#e2b1ab 80%,#b98a85 100%);
+  --cl-amber:linear-gradient(180deg,#fff3d9 0%,#ecd6a4 44%,#a48a55 55%,#6b5a36 58%,#8a7446 66%,#e3cb95 80%,#b39b66 100%);
+  --cl-green:linear-gradient(180deg,#e6f6ea 0%,#bfdcc8 44%,#6f9a7d 55%,#46634f 58%,#5b8067 66%,#b6d6c0 80%,#86a892 100%);
+  --cl:var(--cl-soft);
+  --chrome:var(--cl-hard);
+  --chrome-small:var(--cl-hard);
+  --face:radial-gradient(130% 95% at 50% 128%,#17181b 0 69%,#b4bcc4 70.5%,rgba(180,188,196,0) 79%),linear-gradient(180deg,#fff 0%,#f4f8fb 30%,#c2c9d0 46%,#8a9199 56%,#5f656c 100%);
+  --depth:drop-shadow(0 1px 0 #3c3f45) drop-shadow(0 2px 2px rgba(0,0,0,.95)) drop-shadow(0 0 7px rgba(185,200,215,.10));
+  --chrome-soft:linear-gradient(180deg,#eceef1 0%,#b9bcc4 38%,#5d6169 52%,#a9adb5 70%,#e3e5e9 100%);
+  --edge:linear-gradient(140deg,#f3f4f6 0%,#7c8089 14%,#1b1c1f 38%,#3a3c42 56%,#9a9ea7 80%,#eceef1 100%);
+  --red:#fff; --red-bg:rgba(160,72,64,.16);
+  --amber:#fff; --amber-bg:rgba(160,128,56,.15);
+  --green:#fff; --green-bg:rgba(80,136,100,.15);
+  --serif:"Archivo","Helvetica Neue",Arial,sans-serif;
+  --r:12px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg0);color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.4;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top, 0px);z-index:10;background:var(--bg0)}
+body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;opacity:.07;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+button,input,select{font:inherit;color:inherit}
+a{color:var(--ink)}
+:focus-visible{outline:2px solid #e8e9ec;outline-offset:3px;border-radius:6px}
+.wrap{max-width:1140px;margin:0 auto;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.caps{font-variant-caps:all-small-caps;letter-spacing:.14em}
+.chrome-text{background-image:var(--chrome-small);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+
+/* nav */
+.nav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top, 0px) + 10px);display:flex;gap:2px;padding:3px;border-radius:999px;
+  border:1px solid transparent;background:linear-gradient(#141416,#0d0d0f) padding-box,var(--edge) border-box;box-shadow:0 10px 30px rgba(0,0,0,.7),0 2px 4px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.07)}
+.nav button{border:0;background:none;cursor:pointer;padding:5px 14px;border-radius:999px;font-variant-caps:all-small-caps;letter-spacing:.14em;font-size:16px;color:var(--muted);transition:text-shadow .2s,color .2s}
+.nav button:hover{color:var(--ink);text-shadow:0 0 12px rgba(255,255,255,.35)}
+.nav button[aria-current="true"]{background:var(--chrome-soft);color:#0c0c0e;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 1px 3px rgba(0,0,0,.6)}
+
+/* hero */
+.hero{min-height:100vh;min-height:100svh;display:grid;place-items:center;position:relative;text-align:center;
+  padding:80px max(16px, env(safe-area-inset-right, 0px)) 90px max(16px, env(safe-area-inset-left, 0px));
+  background:#050506;overflow:hidden;isolation:isolate}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 62% 36% at 50% 50%,rgba(150,168,186,.15),rgba(120,135,150,.05) 45%,rgba(120,135,150,0) 70%);animation:aura 8s ease-in-out infinite}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 80% 70% at 50% 50%,rgba(0,0,0,0) 35%,#000 100%)}
+@keyframes aura{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.1)}}
+/* hello screen: a slow-turning crystal behind one wide, flat word; the crystal tints the letters it passes behind */
+.gem{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.gem.tint{z-index:2;mix-blend-mode:multiply;opacity:.3}
+.hero.play .gem:not(.tint){animation:fadein 2.8s ease both}
+.htext{position:relative;z-index:1;display:inline-block;max-width:100%;text-align:left}
+.greet,.hcap{font-family:"Archivo","Arial Black","Helvetica Neue",Arial,sans-serif;font-stretch:125%;text-transform:uppercase}
+.greet{margin:0}
+.ga{display:block;font-weight:700;font-size:clamp(12px,1.3vw,19px);letter-spacing:.02em;margin:0 0 1em .3em;color:#fff}
+.gb{display:block;font-weight:800;font-size:21vw;line-height:.8;letter-spacing:-.012em;white-space:nowrap;padding-bottom:.04em;
+  background:linear-gradient(180deg,#fff 20%,#dfe3e7 62%,#b3bac2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.hcap{font-weight:700;font-size:clamp(11px,1.1vw,16px);line-height:1.32;letter-spacing:.01em;margin:1.8em 0 0 23%;color:#fff}
+@keyframes rise{from{opacity:0;transform:scale(1.07);filter:blur(16px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+.hero.play .rise{animation:rise 2.8s cubic-bezier(.16,.6,.2,1) both}
+.cue{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom, 0px) + 26px);margin-left:-22px;width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.8))}
+.hero.play .cue{animation:fadein 1.2s 1.2s both,bob 2.6s ease-in-out 2.4s infinite}
+
+/* sections */
+section.block{padding-block:72px 24px}
+.eyebrow{font-variant-caps:all-small-caps;letter-spacing:.2em;color:var(--muted);font-size:17px;margin:0 0 6px}
+h2.big{margin:0;font-size:clamp(30px,5.4vw,54px);line-height:1.05;font-weight:700;letter-spacing:-.01em;text-wrap:balance;filter:drop-shadow(0 1px 0 #34363b) drop-shadow(0 2px 0 #18191c) drop-shadow(0 8px 12px rgba(0,0,0,.9))}
+.sub{color:var(--muted);margin:10px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.reveal{transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.pre{opacity:0;transform:translateY(28px)}
+
+.panel{border-radius:var(--r);border:1px solid transparent;padding:16px 18px;min-width:0;
+  background:linear-gradient(#050506,#050506) padding-box,var(--edge) border-box;background-size:auto,220% 220%;background-position:0 0,0% 0%;
+  box-shadow:0 1px 0 rgba(255,255,255,.05) inset,0 -1px 0 rgba(0,0,0,.6) inset,0 2px 3px rgba(0,0,0,.7),0 18px 38px rgba(0,0,0,.55);
+  transition:background-position .6s ease,box-shadow .3s ease}
+.panel:hover{background-position:0 0,100% 100%;box-shadow:0 1px 0 rgba(255,255,255,.09) inset,0 -1px 0 rgba(0,0,0,.6) inset,0 3px 5px rgba(0,0,0,.7),0 26px 48px rgba(0,0,0,.65)}
+.panel h3{margin:0 0 10px;font-size:20px;font-weight:700;display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-variant-caps:all-small-caps;letter-spacing:.12em}
+.panel h3 .num{font-variant-caps:normal;letter-spacing:0;font-size:26px;line-height:1;background-image:var(--chrome-small);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.panel h3 .hint{font-variant-caps:all-small-caps;font-weight:400;font-size:15px;color:var(--muted);letter-spacing:.1em}
+
+.bar{height:6px;border-radius:999px;background:#050506;box-shadow:inset 0 1px 2px rgba(0,0,0,.9),0 1px 0 rgba(255,255,255,.06);overflow:hidden;min-width:60px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(180deg,#fafafb,#aeb2ba 45%,#4d5058 55%,#c9ccd3);box-shadow:0 0 6px rgba(255,255,255,.25)}
+
+/* snapshot */
+.snapgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:26px}
+@media (max-width:760px){.snapgrid{grid-template-columns:minmax(0,1fr)}}
+.slist{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.slist li{display:grid;gap:1px;min-width:0}
+.slist .t{overflow-wrap:anywhere}
+.slist .w{color:var(--muted);font-size:15px}
+.slist .ev{font-style:italic;color:var(--muted)}
+.none{color:var(--muted);font-style:italic;margin:0}
+.crow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;padding-block:7px;border-top:1px solid var(--line)}
+.crow:first-of-type{border-top:0;padding-top:0}
+.crow .bar{grid-column:1/-1}
+.crow b{font-size:18px}
+.crow .n{color:var(--muted);font-size:15px;text-align:right}
+
+/* tags + status */
+.ctag{font-variant-caps:all-small-caps;letter-spacing:.1em;font-weight:700;font-size:15px;border:1px solid #5a5d65;border-radius:4px;padding:0 6px;line-height:1.25;white-space:nowrap;color:var(--ink);background:linear-gradient(180deg,#1f1f23,#121214)}
+.kind{font-variant-caps:all-small-caps;letter-spacing:.1em;font-size:15px;color:var(--muted)}
+.status{border:1px solid #4a4c53;background:#0d0d0f;border-radius:999px;padding:0 9px;font-size:14px;line-height:1.45;white-space:nowrap;cursor:pointer;color:var(--muted);transition:box-shadow .2s,border-color .2s}
+.status:hover:not([disabled]){border-color:#c9ccd3;box-shadow:0 0 10px rgba(255,255,255,.18),inset 0 1px 0 rgba(255,255,255,.12)}
+.status[disabled]{cursor:default}
+.status.s-done{color:var(--green);background:var(--green-bg);border-color:rgba(157,191,168,.45)}
+.status.s-prog{color:var(--amber);background:var(--amber-bg);border-color:rgba(205,181,131,.45)}
+.status.s-over{color:var(--red);background:var(--red-bg);border-color:rgba(207,154,148,.5)}
+.pill{white-space:nowrap;font-variant-caps:all-small-caps;letter-spacing:.08em;font-size:14px;border-radius:4px;padding:0 6px;border:1px solid var(--line);color:var(--muted)}
+.pill.flag{color:var(--amber);border-color:rgba(205,181,131,.45);background:var(--amber-bg)}
+
+/* controls */
+.controls{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:24px;padding-block:12px;border-block:1px solid var(--line)}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid transparent;background:linear-gradient(#151517,#0e0e10) padding-box,var(--edge) border-box;border-radius:999px;padding:4px 14px;cursor:pointer;color:var(--muted);font-size:16px;
+  box-shadow:0 2px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);transition:box-shadow .25s,color .2s}
+.chip:hover{color:var(--ink);box-shadow:0 4px 12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.16),0 0 14px rgba(255,255,255,.08)}
+.chip[aria-pressed="true"]{background:var(--chrome-soft) padding-box,var(--edge) border-box;color:#0b0b0d;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 6px rgba(0,0,0,.7)}
+.field{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:16px}
+.field select,form.add input,form.add select{border:1px solid #3b3d43;background:#0c0c0e;border-radius:8px;padding:5px 8px;color:var(--ink);box-shadow:inset 0 2px 4px rgba(0,0,0,.7)}
+.toggle{display:inline-flex;align-items:center;gap:7px;color:var(--muted);cursor:pointer;font-size:16px}
+.cb{appearance:none;-webkit-appearance:none;width:22px;height:22px;margin:1px 0 0;flex:none;border-radius:6px;cursor:pointer;display:grid;place-content:center;border:1px solid transparent;
+  background:linear-gradient(#0b0b0d,#131316) padding-box,var(--edge) border-box;box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 1px 0 rgba(255,255,255,.06);transition:box-shadow .2s}
+.cb:hover{box-shadow:inset 0 2px 3px rgba(0,0,0,.8),0 0 10px rgba(255,255,255,.22)}
+.cb::after{content:"";width:11px;height:6px;border-left:2.5px solid #0a0a0b;border-bottom:2.5px solid #0a0a0b;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.cb:checked{background:var(--chrome-soft) padding-box,var(--edge) border-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 1px 4px rgba(0,0,0,.7)}
+.cb:checked::after{opacity:1}
+
+/* quarter strip */
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:22px}
+.wk{position:relative;height:36px;border-radius:7px;border:1px solid #2f3035;background:#0d0d0f;color:var(--muted);cursor:pointer;font-size:15px;padding:0;box-shadow:inset 0 2px 3px rgba(0,0,0,.7);transition:box-shadow .2s,border-color .2s}
+.wk:hover{border-color:#a9adb5;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 10px rgba(255,255,255,.12)}
+.wk.past{opacity:.5}
+.wk.now{background:var(--chrome-soft);color:#0b0b0d;font-weight:700;border-color:#e8e9ec;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 10px rgba(0,0,0,.7)}
+.wk .pips{position:absolute;bottom:3px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.wk .pip{width:4px;height:4px;border-radius:50%;background:#c9ccd3}
+.wk.now .pip{background:#0b0b0d}
+.strip-key{color:var(--muted);font-size:15px;margin:6px 0 0}
+
+/* planner grid */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;grid-template-areas:"agenda top" "agenda bottom";gap:22px 30px;align-items:start;margin-top:26px}
+.agenda{grid-area:agenda;min-width:0}
+.rail-top{grid-area:top;min-width:0;display:grid;gap:18px}
+.rail-bottom{grid-area:bottom;min-width:0;display:grid;gap:18px}
+@media (max-width:900px){.grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "agenda" "bottom"}}
+
+.week{margin-bottom:30px}
+.week-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding-bottom:7px;margin-bottom:10px;border-bottom:1px solid transparent;border-image:linear-gradient(90deg,#f1f2f4,#7c8089 30%,#232428 70%,transparent) 1}
+.week-h h3{margin:0;font-size:27px;font-weight:700;letter-spacing:-.005em}
+.week-h .range{color:var(--muted);font-variant-caps:all-small-caps;letter-spacing:.12em;font-size:16px}
+.week-h .load{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px}
+.week-h .load span{font-variant-caps:all-small-caps;letter-spacing:.08em;font-size:14px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 8px}
+.week-h .nowtag{font-variant-caps:all-small-caps;letter-spacing:.12em;font-size:14px;font-weight:700;background:var(--chrome-soft);color:#0b0b0d;border-radius:4px;padding:0 7px;box-shadow:inset 0 1px 0 rgba(255,255,255,.7)}
+.day{display:grid;grid-template-columns:62px minmax(0,1fr);gap:4px 14px;padding-block:9px;border-bottom:1px solid #1c1d20}
+.day:last-child{border-bottom:0}
+.dlabel{color:var(--muted);font-variant-caps:all-small-caps;letter-spacing:.1em;font-size:15px;line-height:1.2;padding-top:4px}
+.dlabel b{display:block;font-variant-caps:normal;letter-spacing:0;font-size:25px;line-height:1;color:var(--ink)}
+.day.is-today .dlabel b{background-image:var(--chrome-small);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.dlabel .tag{display:inline-block;margin-top:4px;border:1px solid #6a6d75;border-radius:3px;padding:0 4px;font-size:13px;color:var(--ink)}
+.items{display:grid;gap:8px;min-width:0}
+
+.item{display:grid;grid-template-columns:22px minmax(0,1fr);gap:11px;align-items:start;padding:10px 12px;border-radius:10px;border:1px solid transparent;
+  background:linear-gradient(#050506,#050506) padding-box,linear-gradient(140deg,#c9ccd3 0%,#55585f 12%,#1a1b1e 40%,#26272b 60%,#70747c 88%,#d6d9de 100%) border-box;background-size:auto,220% 220%;background-position:0 0,0% 0%;
+  box-shadow:0 1px 0 rgba(255,255,255,.04) inset,0 2px 3px rgba(0,0,0,.7),0 10px 22px rgba(0,0,0,.45);transition:background-position .5s ease,box-shadow .25s ease,opacity .2s}
+.item:hover{background-position:0 0,100% 100%;box-shadow:0 1px 0 rgba(255,255,255,.09) inset,0 3px 5px rgba(0,0,0,.7),0 16px 30px rgba(0,0,0,.6)}
+.item.t-exam{background:linear-gradient(#050506,#050506) padding-box,var(--edge) border-box;background-size:auto,220% 220%}
+.item.t-exam .ttl{font-weight:700}
+.item.is-done{opacity:.55}
+.item.is-done .ttl{text-decoration:line-through;text-decoration-color:#6a6d75}
+.item .body{min-width:0}
+.ttl{font-size:18px;font-weight:700;overflow-wrap:anywhere;cursor:pointer}
+.t-reading .ttl,.t-todo .ttl{font-weight:400}
+.meta{display:flex;flex-wrap:wrap;gap:5px 10px;align-items:center;margin-top:4px;font-size:15px;color:var(--muted)}
+.rel.hot{color:var(--red);font-weight:700}.rel.warm{color:var(--amber)}
+details.more{margin-top:5px}
+details.more summary{cursor:pointer;font-size:15px;color:var(--muted);list-style:none;display:inline-block;font-variant-caps:all-small-caps;letter-spacing:.1em}
+details.more summary:hover{color:var(--ink)}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"– "}
+.note{font-size:16px;margin-top:6px;white-space:pre-line;overflow-wrap:anywhere;max-width:66ch}
+.src{font-size:14px;color:var(--muted);margin-top:6px}
+.rm{border:0;background:none;color:var(--red);cursor:pointer;font-size:15px;padding:0;margin-top:6px;text-decoration:underline}
+.event{font-size:16px;color:var(--muted);font-style:italic;display:flex;gap:8px;align-items:baseline;padding:2px 2px 2px 4px}
+
+.overdue{border-radius:var(--r);border:1px solid rgba(207,154,148,.5);background:var(--red-bg);padding:14px 14px;margin-bottom:26px}
+.overdue h3{margin:0 0 10px;font-size:19px;color:var(--red);font-variant-caps:all-small-caps;letter-spacing:.12em}
+.archive{margin-top:10px}
+.archive summary{cursor:pointer;font-size:19px;font-weight:700;padding-block:6px;font-variant-caps:all-small-caps;letter-spacing:.12em;color:var(--muted)}
+.archive .items{margin-top:10px}
+.empty{color:var(--muted);font-style:italic;padding:8px 0;margin:0}
+
+/* rail */
+.next{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.next li{display:grid;gap:1px;min-width:0}
+.next .when{font-size:15px;color:var(--muted)}
+.next .when.hot{color:var(--red);font-weight:700}.next .when.warm{color:var(--amber)}
+.exams{display:grid;gap:10px}
+.exam{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center}
+.days{text-align:center;border-radius:9px;padding:6px 0 3px;border:1px solid #3a3c42;background:#0b0b0d;box-shadow:inset 0 2px 4px rgba(0,0,0,.8)}
+.days b{display:block;font-size:28px;line-height:1;background-image:var(--chrome-small);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.days small{display:block;font-variant-caps:all-small-caps;letter-spacing:.12em;font-size:13px;color:var(--muted)}
+.exam strong{display:block;font-size:17px}
+.exam span{font-size:15px;color:var(--muted)}
+.plain{list-style:none;margin:0;padding:0;display:grid;gap:12px;font-size:16px}
+.plain li{display:grid;gap:3px}
+.course{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.course:first-of-type{border-top:0;margin-top:0;padding-top:0}
+.course summary{cursor:pointer;font-weight:700;font-size:18px}
+.course .cname{color:var(--muted);font-size:15px;margin:4px 0 0}
+.course dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;font-size:15.5px;margin:8px 0 0}
+.course dt{color:var(--muted);font-variant-caps:all-small-caps;letter-spacing:.1em}
+.course dd{margin:0;overflow-wrap:anywhere}
+form.add{display:grid;gap:9px}
+form.add .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+form.add label{display:grid;gap:3px;font-size:15px;color:var(--muted);font-variant-caps:all-small-caps;letter-spacing:.1em}
+form.add input,form.add select{font-variant-caps:normal;letter-spacing:0;font-size:16px;padding:7px 9px;min-width:0;width:100%}
+.btn{border:1px solid transparent;background:var(--chrome-soft) padding-box,var(--edge) border-box;color:#0b0b0d;border-radius:9px;padding:8px 14px;font-weight:700;cursor:pointer;font-variant-caps:all-small-caps;letter-spacing:.14em;font-size:17px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 3px 8px rgba(0,0,0,.7);transition:box-shadow .25s,filter .25s}
+.btn:hover{filter:brightness(1.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 16px rgba(0,0,0,.8),0 0 16px rgba(255,255,255,.14)}
+.formmsg{font-size:15px;color:var(--muted);min-height:1em}
+.sync{font-variant-caps:all-small-caps;letter-spacing:.14em;font-size:14px;color:var(--muted);text-align:center;margin:40px 0 0;padding-bottom:56px}
+
+/* chrome lettering */
+/* Every word is liquid chrome: the gradient is clipped to the glyphs, one full sweep per line of text. */
+h2,h3,p,span,b,strong,label,summary,dt,dd,small,li,button,.note,.src,.dlabel,.formmsg{
+  }
+/* boxed labels and buttons: no plates, just a rim, so the lettering itself stays chrome */
+.ctag,.status,.status.s-done,.status.s-prog,.status.s-over,.chip,.chip[aria-pressed="true"],.wk,.wk.now,.btn,.week-h .nowtag,.pill.flag,.nav button,.nav button[aria-current="true"],.rm{
+  background:none;color:#fff;-webkit-text-fill-color:#fff}
+/* blocks that can wrap: repeat the gradient once per line */
+h2,h3,p,li,dd,dt,summary,.note,.src,.dlabel,.formmsg,form.add label,.exam strong,.slist li>span,.next li>span,.meta>span,.sub>span,.event>span,.crow>span,.crow>b{
+  }
+.cue{z-index:3}
+input,select{color:#fff;-webkit-text-fill-color:#fff}
+input::placeholder{color:#7d838b;-webkit-text-fill-color:#7d838b}
+/* weight of the metal */
+h2.big,.week-h h3,.panel h3 .num,.days b,.dlabel b,.wk.now,.chip[aria-pressed="true"],.nav button[aria-current="true"],.btn,.week-h .nowtag{--cl:var(--cl-hard)}
+.chip,.wk,.nav button{--cl:var(--cl-dim)}
+.chip:hover,.wk:hover,.nav button:hover{--cl:var(--cl-soft)}
+.rel.hot,.when.hot,.status.s-over,.overdue h3,.rm{--cl:var(--cl-red)}
+.rel.warm,.when.warm,.status.s-prog,.pill.flag{--cl:var(--cl-amber)}
+.status.s-done{--cl:var(--cl-green)}
+/* rims in place of plates */
+.ctag{border-color:#6a6d75}
+.chip{border:1px solid #33363b;box-shadow:none}
+.chip:hover{border-color:#8d939b;box-shadow:0 0 14px rgba(190,205,220,.12)}
+.chip[aria-pressed="true"]{border-color:#e3e8ed;box-shadow:inset 0 0 14px rgba(190,205,220,.16),0 0 16px rgba(190,205,220,.14)}
+.wk.now{border-color:#e3e8ed;box-shadow:inset 0 0 12px rgba(190,205,220,.18),0 0 14px rgba(190,205,220,.16)}
+.wk.now .pip{background:#e3e8ed}
+.nav button[aria-current="true"]{box-shadow:inset 0 0 0 1px #cfd5db,inset 0 0 12px rgba(190,205,220,.2),0 0 12px rgba(190,205,220,.14)}
+.btn{border:1px solid #cfd5db;box-shadow:inset 0 0 14px rgba(190,205,220,.14),0 4px 12px rgba(0,0,0,.8)}
+.btn:hover{filter:none;border-color:#fff;box-shadow:inset 0 0 18px rgba(190,205,220,.24),0 0 18px rgba(190,205,220,.2)}
+.week-h .nowtag{border:1px solid #cfd5db;box-shadow:0 0 10px rgba(190,205,220,.14)}
+.nav{background:#050506;border:1px solid #3a3d42}
+/* shadowing: a lit lip under the letters, a drop into black, a faint cold halo */
+.item .body,.panel>:not(.items),.week-h,.dlabel,.controls>*,.eyebrow,.sub,.strip,.strip-key,.sync,.event,.overdue>h3,.archive>summary,.nav button,.empty{filter:none}
+/* outside the hello screen: plain white text, no shadows, flat matte black everywhere */
+h2.big{filter:none}
+.chrome-text,.panel h3 .num,.days b,.day.is-today .dlabel b{background:none;color:#fff;-webkit-text-fill-color:#fff}
+.nav button:hover{text-shadow:none}
+.chip,.wk,.nav button{opacity:.62}
+.chip:hover,.wk:hover,.nav button:hover,.chip[aria-pressed="true"],.wk.now,.nav button[aria-current="true"]{opacity:1}
+.overdue{background:none}
+.days,.field select,form.add input,form.add select{background:#050506}
+.cb{background:linear-gradient(#050506,#050506) padding-box,var(--edge) border-box}
+.item.is-done .ttl{text-decoration-color:#fff}
+.status.s-over,.overdue>h3,.rel.hot,.when.hot,#sOver .w{color:#f0a9a2;-webkit-text-fill-color:#f0a9a2}
+/* ===== whole page in the hello screen's language: wide flat sans, hairline panels, a turning crystal per section ===== */
+body{font-size:15.5px;line-height:1.42}
+section.block{padding-block:28px 24px}
+.band{position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(230px,38vh,380px);padding-block:24px}
+.band .btext{position:relative;z-index:1;min-width:0}
+.caps,.nav button,.eyebrow,.panel h3,.panel h3 .hint,.ctag,.kind,.pill,.week-h .range,.week-h .load span,.week-h .nowtag,.dlabel,details.more summary,.overdue h3,.archive summary,.days small,.course dt,form.add label,.btn,.sync,.week-h h3,h2.big,.chip,.wk,.status{
+  font-variant-caps:normal;text-transform:uppercase;font-stretch:125%;font-weight:700;letter-spacing:.03em}
+.nav button{font-size:10.5px;padding:7px 13px}
+.eyebrow{font-size:12px;margin:0 0 12px .2em}
+.caps{font-size:11.5px}
+h2.big{font-weight:800;font-size:clamp(30px,6.6vw,88px);line-height:.88;letter-spacing:-.012em;padding-bottom:.05em;
+  background:linear-gradient(180deg,#fff 20%,#dfe3e7 62%,#b3bac2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.sub{font-size:13px;margin-top:18px}
+.panel,.item,.item.t-exam{background:#050506;border:1px solid #25272b;border-radius:8px;box-shadow:none;transition:border-color .25s}
+.item.t-exam{border-color:#70767e}
+.panel:hover,.item:hover{border-color:#9aa0a8;box-shadow:none}
+.panel h3{font-size:12.5px}
+.panel h3 .hint{font-size:10px}
+.panel h3 .num,.days b,.dlabel b{font-stretch:125%;font-weight:800;letter-spacing:-.01em}
+.panel h3 .num{font-size:24px}
+.days b{font-size:22px}
+.dlabel b{font-size:21px;margin-bottom:3px}
+.ctag,.kind,.pill,.week-h .load span,.week-h .nowtag{font-size:9.5px}
+.ctag{padding:2px 6px 1px;line-height:1.3}
+.pill,.week-h .nowtag,.week-h .load span{padding:2px 7px 1px}
+.status{font-size:9.5px;padding:3px 9px 2px;line-height:1.3}
+.week-h h3{font-weight:800;font-size:24px;letter-spacing:-.01em}
+.week-h .range{font-size:11px}
+.dlabel{font-size:10px;line-height:1.3}
+.dlabel .tag{font-size:8.5px}
+details.more summary{font-size:10px}
+.overdue h3,.archive summary{font-size:12px}
+.days small{font-size:8.5px}
+.course dt{font-size:9.5px;padding-top:3px}
+form.add label{font-size:10px}
+form.add input,form.add select,.field select{text-transform:none;font-stretch:100%;font-weight:400;letter-spacing:0;font-size:14.5px}
+.btn{font-size:12px;padding:11px 14px;border-radius:6px}
+.sync{font-size:9.5px}
+.chip{font-size:10.5px;padding:7px 14px 6px}
+.wk{font-size:11.5px}
+.field,.toggle{font-size:13.5px}
+.strip-key,.slist .w,.next .when,.exam span,.crow .n,.meta,.formmsg,.rm,.course .cname{font-size:13px}
+.ttl{font-size:16px}
+.note,.plain{font-size:14.5px}
+.src{font-size:12.5px}
+.exam strong,.crow b{font-size:15px}
+.course summary{font-size:15px}
+.course dl{font-size:14px}
+.none,.empty,.event,.slist .ev{font-style:normal;opacity:.7}
+.cb{background:#050506;border:1.5px solid #9aa0a8;border-radius:4px;box-shadow:none}
+.cb:checked{background:#fff;border-color:#fff;box-shadow:none}
+.bar{background:#1c1e21;box-shadow:none;height:4px}
+.bar i{background:#fff;box-shadow:none}
+/* ===== atmosphere for the whole page: an object turning behind everything, see-through panels, a live ticker, a closing word ===== */
+.ambient{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.18}
+.hero{z-index:1}
+.wrap{position:relative;z-index:1}
+.panel,.item,.item.t-exam{background:rgba(5,5,6,.4)}
+.panel:hover,.item:hover{background:radial-gradient(280px circle at var(--mx,50%) var(--my,50%),rgba(190,205,220,.14),rgba(5,5,6,.4) 72%)}
+.week-h h3{font-size:clamp(24px,3.2vw,38px)}
+.ticker{overflow:hidden;margin-block:40px 0;padding-block:16px;border-block:1px solid #1f2124;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.tick-track{display:flex;width:max-content;animation:tick 60s linear infinite;will-change:transform}
+.tick-track span{white-space:nowrap;font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:clamp(32px,6vw,84px);line-height:1;letter-spacing:-.01em;padding-right:.45em;
+  color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.75)}
+.tick-track span.fill{color:#fff;-webkit-text-fill-color:#fff;-webkit-text-stroke:0}
+@keyframes tick{to{transform:translateX(-50%)}}
+.outro{margin-top:80px;text-align:center;overflow:hidden;line-height:.8}
+.outro span{display:inline-block;font-stretch:125%;font-weight:800;text-transform:uppercase;font-size:clamp(56px,18vw,210px);letter-spacing:-.012em;padding-bottom:.05em;
+  color:transparent;-webkit-text-fill-color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.6);
+  -webkit-mask-image:linear-gradient(180deg,#000 25%,transparent 96%);mask-image:linear-gradient(180deg,#000 25%,transparent 96%)}
+.sync{margin-top:8px}
+.rv{opacity:0;transform:translateY(24px)}
+.rv.in{opacity:1;transform:none;transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1),border-color .25s}
+@media (prefers-reduced-motion:reduce){.tick-track{animation:none}.rv{opacity:1;transform:none}}
+@media (max-width:520px){
+  body{font-size:15px}
+  .day{grid-template-columns:48px minmax(0,1fr);gap:4px 10px}
+  .item{padding:9px 10px;gap:9px}
+  .nav button{padding:5px 11px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .gl,.rise,.hero.play .rise,.hero::before,.cue,.hero.play .cue{animation:none}
+  .reveal,.reveal.pre{transition:none;opacity:1;transform:none}
+  .panel,.item,.chip,.btn{transition:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <button type="button" id="nav-top" data-go="top" aria-current="true">Hello</button>
+  <button type="button" id="nav-today" data-go="today">Today</button>
+  <button type="button" id="nav-planner" data-go="planner">Planner</button>
+</nav>
+<div class="ambient" id="ambient" aria-hidden="true"><canvas class="gem"></canvas></div>
+
+<header class="hero play" id="top">
+  <canvas class="gem" id="gem" aria-hidden="true"></canvas>
+  <div class="rise htext"><h1 class="greet" id="greet" aria-label="Hello, Arjun"><span class="ga" id="greetA">Hello,</span><span class="gb" id="greetBt">Arjun</span></h1><p class="hcap" id="heroCap"></p></div>
+  <canvas class="gem tint" id="gemTint" aria-hidden="true"></canvas>
+  <button class="cue" type="button" data-go="today" aria-label="Scroll to today's snapshot">
+    <svg width="34" height="20" viewBox="0 0 34 20" fill="none" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbfbfc"/><stop offset=".45" stop-color="#8a8f98"/><stop offset=".55" stop-color="#3a3c42"/><stop offset="1" stop-color="#d6d9df"/></linearGradient></defs><path d="M3 3l14 13L31 3" stroke="url(#cg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+  </button>
+</header>
+
+<div class="wrap">
+  <section class="block reveal" id="today" aria-labelledby="snapDate">
+    <div class="band" id="bandToday"><canvas class="gem" aria-hidden="true"></canvas>
+      <div class="btext"><p class="eyebrow">Today</p>
+      <h2 class="big chrome-text" id="snapDate"></h2>
+      <div class="sub" id="snapSub"></div></div>
+    <canvas class="gem tint" aria-hidden="true"></canvas></div>
+    <div class="snapgrid">
+      <article class="panel"><h3>Due today <span class="num" id="nToday"></span></h3><div id="sToday"></div></article>
+      <article class="panel"><h3>Next 7 days <span class="num" id="nWeek"></span></h3><div id="sWeek"></div></article>
+      <article class="panel"><h3>Overdue <span class="num" id="nOver"></span></h3><div id="sOver"></div></article>
+      <article class="panel"><h3>Open by class <span class="num" id="nOpen"></span></h3><div id="sOpen"></div></article>
+    </div>
+  </section>
+
+  <div class="ticker" aria-hidden="true"><div class="tick-track" id="ticker"></div></div>
+
+  <section class="block reveal" id="planner" aria-labelledby="plannerH">
+    <div class="band" id="bandPlanner"><canvas class="gem" aria-hidden="true"></canvas>
+      <div class="btext"><p class="eyebrow" id="termLabel"></p>
+      <h2 class="big chrome-text" id="plannerH">The Planner</h2></div>
+    <canvas class="gem tint" aria-hidden="true"></canvas></div>
+
+    <div class="strip" id="strip" aria-label="Quarter at a glance"></div>
+    <p class="strip-key">Weeks 0–10, then finals. Dots mark exams. Tap a week to jump to it.</p>
+
+    <div class="controls">
+      <div class="seg" id="classChips" role="group" aria-label="Filter by class"></div>
+      <div class="seg" role="group" aria-label="View">
+        <button class="chip" type="button" id="v-week" data-view="week" aria-pressed="true">Week view</button>
+        <button class="chip" type="button" id="v-list" data-view="list" aria-pressed="false">List by due date</button>
+      </div>
+      <label class="field" for="stSel">Status
+        <select id="stSel"><option value="all">All</option><option value="none">Not started</option><option value="prog">In progress</option><option value="over">Overdue</option><option value="done">Done</option></select></label>
+      <label class="field" for="sortSel" id="sortWrap">Sort
+        <select id="sortSel"><option value="asc">Soonest first</option><option value="desc">Latest first</option></select></label>
+      <label class="toggle"><input class="cb" type="checkbox" id="hideDone"> Hide finished</label>
+    </div>
+
+    <div class="grid">
+      <main class="agenda" id="agenda"></main>
+      <div class="rail-top">
+        <section class="panel"><h3>Due next</h3><ul class="next" id="next"></ul></section>
+        <section class="panel"><h3>Exams</h3><div class="exams" id="exams"></div></section>
+      </div>
+      <div class="rail-bottom">
+        <section class="panel"><h3>No date yet <span class="hint">confirm these</span></h3><div class="items" id="undated"></div></section>
+        <section class="panel"><h3>Every week</h3><ul class="plain" id="routines"></ul></section>
+        <section class="panel">
+          <h3>Add your own</h3>
+          <form class="add" id="addForm" autocomplete="off">
+            <label for="addTitle">Task<input id="addTitle" required maxlength="140" placeholder="e.g. HW 8: 4.3 #12–30"></label>
+            <div class="row">
+              <label for="addCourse">Class<select id="addCourse"></select></label>
+              <label for="addDate">Date<input id="addDate" type="date" required min="2026-09-21" max="2026-12-31"></label>
+            </div>
+            <div class="row">
+              <label for="addTime">Time (optional)<input id="addTime" type="time"></label>
+              <label for="addKind">Type<select id="addKind"><option value="due">Due</option><option value="todo">To do</option><option value="reading">Reading</option><option value="exam">Exam / quiz</option></select></label>
+            </div>
+            <button class="btn" type="submit">Add to planner</button>
+            <div class="formmsg" id="formMsg" role="status"></div>
+          </form>
+        </section>
+        <section class="panel"><h3>Class info</h3><div id="classInfo"></div></section>
+      </div>
+    </div>
+    <div class="outro" aria-hidden="true"><span id="outro"></span></div>
+    <p class="sync" id="sync">Saving on this device</p>
+  </section>
+</div>
+
+<script>
+/* =====================================================================
+   PLANNER_DATA — the single source of truth. The whole page renders from
+   this object (snapshot, counts, week view, exams, class info).
+
+   assignments[] fields
+     id        stable id (check-offs are saved against it — never rename)
+     cls       class id from classes[]
+     type      "exam" | "due" | "reading" | "todo" | "event" (event = note, no checkbox)
+     due       ISO date or date-time, local: "2026-11-18" or "2026-11-18T18:00"
+     end       optional end time "HH:MM" (exams)
+     weekOf    true = happens sometime that week (due is that week's Monday)
+     title, weight, notes
+     suggested true = a study step Claude suggested, not from a syllabus
+     conflict  true = the source documents disagree on the date
+     status    optional starting status: "none" | "prog" | "done" (saved check-offs override it)
+     source    where it came from; defaults to the class's source
+   ===================================================================== */
+const PLANNER_DATA = {
+  owner: "Arjun",
+  term: { label: "UCLA · Fall Quarter 2026", week1Monday: "2026-09-28", instructionWeeks: 10, lastDay: "2026-12-11", trackingStarts: "2026-10-25" },
+
+  classes: [
+    { id: "ls", code: "LS 15", name: "Life: Concepts and Issues", instructor: "Jay Phelan", meets: "Tue/Thu 2:00–3:15 PM, Haines 39", source: "LS 15 syllabus",
+      info: [
+        ["Lecture", "Tue/Thu 2:00–3:15 PM, Haines 39"],
+        ["Office hrs", "Phelan: Tue 3:30–4:30, Thu 11–12, Hershey Hall 229 · jay@ucla.edu"],
+        ["TAs", "Boutelle, Finnegan, Meyer-Lorey, Weymer"],
+        ["Grade", "656 pts: midterm 150, final 250, section 121 (participation 36, debate 40, quizzes 45), discussion board 135, extra credit up to 30"],
+        ["Books", "What Is Life? 5e (wil) · Mean Genes (mg)"],
+        ["Late", "Discussion posts lose 1 pt per day. No makeup exams or quizzes."]
+      ] },
+    { id: "math", code: "Math 31A", name: "Differential and Integral Calculus", instructor: "Hong Chen", meets: "Mon/Wed/Fri 4:00–4:50 PM, MS 4000A", source: "Math 31A syllabus",
+      info: [
+        ["Lecture", "Mon/Wed/Fri 4:00–4:50 PM, MS 4000A"],
+        ["Discussion", "Tue/Thu 4:00–4:50 PM · 4A/4B MS 5117 (Gluchowski) · 4C/4D MS 5118 (Zhou)"],
+        ["Office hrs", "Chen: Fri 3–4, MS 6105 · Zhou: Wed 3–4, MS 3955 · Gluchowski: TBA"],
+        ["Grade", "Better of two formulas. HW 5, worksheets 5, quizzes 10, then midterms 20/20 with a 40 final, or the better midterm 30 with a 50 final"],
+        ["Exams", "Closed book. No calculators, phones or AI"]
+      ] },
+    { id: "djs", code: "DJS 10A", name: "Data, Justice, and Society (GE Cluster 10A)", instructor: "Miriam Posner, Safiya Noble, Munia Bhaumik", meets: "Mon/Wed 11:00 AM–12:15 PM, De Neve Plaza Commons P350", source: "DJS 10A syllabus",
+      info: [
+        ["Lecture", "Mon/Wed 11:00 AM–12:15 PM, De Neve Plaza Commons P350"],
+        ["Office hrs", "Bhaumik: Mon 12:30–1:30, De Neve · Noble: Mon afternoons (Calendly) · Posner: sign-up on course site"],
+        ["Grade", "Journal 10, annotations 5+5, dataset 10, data portrait 10, keywords essay 30, participation 10, index cards 10, final reflection 10"],
+        ["Late", "One letter grade off per day. No resubmissions"],
+        ["AI", "You must be the sole author. Keep your drafts in case of an audit"]
+      ] }
+  ],
+
+  routines: [
+    { cls: "math", title: "Math HW + worksheet", text: "Sundays 11:59 PM on Gradescope. Quizzes happen in discussion (about 6, lowest dropped) on the previous HW." },
+    { cls: "djs", title: "Reading & Lecture Journal", text: "Handed in at your section every week. Index cards get collected in lecture about 7 times, with no makeups, so go to every lecture." },
+    { cls: "djs", title: "Attendance", text: "DJS lectures and sections are mandatory. You get one free missed section." },
+    { cls: "ls", title: "Problem sets", text: "They come out Thursdays in lecture for the next week’s section. Reply to classmates’ discussion-board posts for 1–3 pts each, up to 15." }
+  ],
+
+  assignments: [
+    // ---------- earlier this quarter ----------
+    { id: "ls-sr1", cls: "ls", type: "due", due: "2026-09-25T16:00", title: "Discussion board: Self-reflection 1" },
+    { id: "ls-optout", cls: "ls", type: "todo", due: "2026-10-09", title: "Bruin One Access opt-out deadline (only if opting out)" },
+    { id: "djs-ann1", cls: "djs", type: "due", weekOf: true, due: "2026-10-12", title: "Assignment #1: Analog annotation, due in section", weight: "5%" },
+    { id: "ls-pp1", cls: "ls", type: "due", due: "2026-10-16T16:00", title: "Discussion board: Photo Post 1" },
+    { id: "djs-ann2", cls: "djs", type: "due", weekOf: true, due: "2026-10-19", title: "Assignment #2: Electronic annotation, due in section", weight: "5%" },
+    { id: "m-mid1", cls: "math", type: "exam", due: "2026-10-21T18:00", end: "19:50", title: "Math 31A Midterm 1", weight: "20% (or 30% / 0% under formula 2)" },
+
+    // ---------- Math 31A ----------
+    { id: "m-hw-w1", cls: "math", type: "due", due: "2026-10-04T23:59", title: "HW + worksheet (Week 1)" },
+    { id: "m-hw-w2", cls: "math", type: "due", due: "2026-10-11T23:59", title: "HW + worksheet (Week 2)" },
+    { id: "m-hw-w3", cls: "math", type: "due", due: "2026-10-18T23:59", title: "HW + worksheet (Week 3)" },
+    { id: "m-hw-w4", cls: "math", type: "due", due: "2026-10-25T23:59", title: "HW + worksheet (Week 4)", notes: "Week 4 material: higher & trig derivatives, implicit differentiation, inverse functions (Rogawski 3.5–3.6, 3.8, 1.5).\nSubmit on Gradescope. HW needs complete written solutions; worksheet is graded for completion. Exact problems are posted on Gradescope." },
+    { id: "m-hw-w5", cls: "math", type: "due", due: "2026-11-01T23:59", title: "HW + worksheet (Week 5)", notes: "Inverse functions & derivatives, inverse trig, exp & log (1.5–1.6, 3.8–3.9). Exact problems on Gradescope." },
+    { id: "m-hw-w6", cls: "math", type: "due", due: "2026-11-08T23:59", title: "HW + worksheet (Week 6)", notes: "Exp & log derivatives, log differentiation, related rates (1.6, 3.9–3.10). Exact problems on Gradescope." },
+    { id: "m-hw-w7", cls: "math", type: "due", due: "2026-11-15T23:59", title: "HW + worksheet (Week 7)", notes: "Linear approximation, extreme values (4.1–4.2). Last HW before Midterm 2." },
+    { id: "m-hw-w8", cls: "math", type: "due", due: "2026-11-22T23:59", title: "HW + worksheet (Week 8)", notes: "MVT, concavity, graph shape (4.3–4.4, 4.6)." },
+    { id: "m-hw-w9", cls: "math", type: "due", due: "2026-11-29T23:59", title: "HW + worksheet (Week 9)", notes: "Optimization (4.7). No discussion sections this week, so there may be no worksheet. Check Gradescope." },
+    { id: "m-hw-w10", cls: "math", type: "due", due: "2026-12-06T23:59", title: "HW + worksheet (Week 10)", notes: "L’Hôpital’s rule, antiderivatives, initial value problems (4.5, 5.3)." },
+    { id: "m-r-w5", cls: "math", type: "reading", weekOf: true, due: "2026-10-26", title: "Read Rogawski 1.5–1.6, 3.8–3.9", notes: "Inverse functions and their derivatives, inverse trig derivatives, exponential and log functions." },
+    { id: "m-r-w6", cls: "math", type: "reading", weekOf: true, due: "2026-11-02", title: "Read Rogawski 1.6, 3.9–3.10", notes: "Exponential and log derivatives, logarithmic differentiation, related rates." },
+    { id: "m-r-w7", cls: "math", type: "reading", weekOf: true, due: "2026-11-09", title: "Read Rogawski 4.1–4.2", notes: "Linear approximation and extreme values. No class Wed 11/11." },
+    { id: "m-r-w8", cls: "math", type: "reading", weekOf: true, due: "2026-11-16", title: "Read Rogawski 4.3–4.4, 4.6", notes: "Mean value theorem, concavity, graph shape." },
+    { id: "m-r-w9", cls: "math", type: "reading", weekOf: true, due: "2026-11-23", title: "Read Rogawski 4.7", notes: "Optimization. No discussion sections, no class Fri 11/27." },
+    { id: "m-r-w10", cls: "math", type: "reading", weekOf: true, due: "2026-11-30", title: "Read Rogawski 4.5, 5.3", notes: "L’Hôpital’s rule; antiderivatives and initial value problems." },
+    { id: "m-prep2", cls: "math", type: "todo", suggested: true, due: "2026-11-12", title: "Start Midterm 2 review", notes: "Midterm 2 covers lectures Oct 19 – Nov 13: 3.5–3.6, 3.8–3.10, 1.5–1.6, 4.1–4.2." },
+    { id: "m-mid2", cls: "math", type: "exam", due: "2026-11-18T18:00", end: "19:50", title: "Math 31A Midterm 2", weight: "20% (or 30% / 0% under formula 2)", notes: "Covers lectures Oct 19 – Nov 13. Closed book, no calculators/phones/AI. Room TBA." },
+    { id: "m-prepF", cls: "math", type: "todo", suggested: true, due: "2026-12-02", title: "Start final review (cumulative)" },
+    { id: "m-final", cls: "math", type: "exam", due: "2026-12-08T18:30", end: "21:30", title: "Math 31A Final", weight: "40% (50% under formula 2)", notes: "Cumulative. With formula 2 it can count for 50%. Room TBA." },
+    { id: "m-ev-1111", cls: "math", type: "event", due: "2026-11-11", title: "No Math lecture (Veterans Day)" },
+    { id: "m-ev-1127", cls: "math", type: "event", due: "2026-11-27", title: "No Math lecture (Thanksgiving)" },
+
+    // ---------- LS 15 ----------
+    { id: "ls-r-1027", cls: "ls", type: "reading", due: "2026-10-27T14:00", title: "Read What Is Life? ch. 6–7", notes: "Topic 10: DNA fingerprinting." },
+    { id: "ls-sss-signup", cls: "ls", type: "todo", suggested: true, due: "2026-10-26", title: "Sign up for a Short Science Summary article", notes: "Max 6 students per article. Sign-up spreadsheet is on the course site, so grab one early." },
+    { id: "ls-mid-prep", cls: "ls", type: "todo", suggested: true, due: "2026-10-27", title: "Review Problem Sets 1–4 for the midterm" },
+    { id: "ls-mid", cls: "ls", type: "exam", due: "2026-10-29T18:00", end: "20:00", title: "LS 15 Midterm", weight: "150 pts", notes: "Topics 1–9 and Problem Sets 1–4. Multiple choice + short answer. 150 pts. Room TBA. No regular lecture-time exam; section this week is review." },
+    { id: "ls-r-1103", cls: "ls", type: "reading", due: "2026-11-03T14:00", title: "Read Mean Genes ch. 2–3; What Is Life? ch. 2–3", notes: "Topic 12: proteins, carbs, and fats." },
+    { id: "ls-debq-w6", cls: "ls", type: "todo", weekOf: true, due: "2026-11-02", title: "Bring a prepared debate question to section", notes: "There’s a debate in section this week. Non-debaters need a question for the debaters, which counts toward participation." },
+    { id: "ls-r-1105", cls: "ls", type: "reading", due: "2026-11-05T14:00", title: "Read What Is Life? ch. 23", notes: "Topic 13: nutrition and health." },
+    { id: "ls-sss", cls: "ls", type: "due", due: "2026-11-06T16:00", title: "Discussion board: Short Science Summary", weight: "30 pts", source: "LS 15 syllabus + BruinLearn", notes: "Summarize your article for a 15-year-old (100–300 words): 1) main finding, 2) coolest method or result, 3) why they’d care, 4) an idea for further study. 30 pts, −1 pt per late day.\nPick one of the peer-reviewed articles posted on the LS 15 course site (max 6 students per article) and sign up on the course spreadsheet first." },
+    { id: "ls-r-1110", cls: "ls", type: "reading", due: "2026-11-10T14:00", title: "Read What Is Life? ch. 25; Mean Genes ch. 7", notes: "Topic 14: hormones, physiology & behavior. No section this week (Veterans Day); PS5 has no quiz." },
+    { id: "ls-regrade", cls: "ls", type: "todo", due: "2026-11-13", title: "Midterm regrade request deadline (if needed)", notes: "Submit your exam with a detailed explanation to Dr. Phelan." },
+    { id: "ls-quiz-w8", cls: "ls", type: "exam", weekOf: true, due: "2026-11-16", title: "Quiz in section (Problem Set 6)", weight: "15 pts", notes: "15 pts, problem taken from PS6 (handed out Thu 11/12). You must stay for the whole section to get credit." },
+    { id: "ls-debq-w8", cls: "ls", type: "todo", weekOf: true, due: "2026-11-16", title: "Bring a prepared debate question to section" },
+    { id: "ls-r-1119", cls: "ls", type: "reading", due: "2026-11-19T14:00", title: "Read What Is Life? ch. 24; Mean Genes ch. 4", notes: "Topic 17: neurotransmitters and complex behavior." },
+    { id: "ls-r-1124", cls: "ls", type: "reading", due: "2026-11-24T14:00", title: "Read Mean Genes ch. 8–9; What Is Life? ch. 11, 26", notes: "Topic 18: reproduction. No section this week (Thanksgiving)." },
+    { id: "ls-pp2-photo", cls: "ls", type: "todo", suggested: true, due: "2026-11-24", title: "Take your Photo Post 2 photos before break" },
+    { id: "ls-pp2", cls: "ls", type: "due", due: "2026-11-27T16:00", title: "Discussion board: Photo Post 2", weight: "30 pts", source: "LS 15 syllabus + BruinLearn", notes: "50–250 words + your own photos. Pick one:\n• An interesting graph from everyday life: where it’s from, what it says, how to improve it\n• Nutrition labels from 3 foods with equal calories per serving but different macronutrient mixes" },
+    { id: "ls-ec", cls: "ls", type: "due", due: "2026-11-30T12:00", title: "Extra credit: music video / movie trailer (optional)", weight: "10, 20 or 30 pts extra credit", notes: "2–3 min (max 4), mention “UCLA” and “LS15”, lyrics in captions or description. Post to YouTube and email the link plus full names & UCLA IDs to jay@ucla.edu. Teams of up to 4. Worth 10, 20 or 30 pts." },
+    { id: "ls-r-1201", cls: "ls", type: "reading", due: "2026-12-01T14:00", title: "Read Mean Genes ch. 5–6", notes: "Topic 19: flourishing in an industrial environment." },
+    { id: "ls-r-1203", cls: "ls", type: "reading", due: "2026-12-03T14:00", title: "Read Mean Genes ch. 12", notes: "Topic 20: evolution and emotions." },
+    { id: "ls-prepF", cls: "ls", type: "todo", suggested: true, due: "2026-12-03", title: "Start LS 15 final review", notes: "Cumulative, weighted toward material after the midterm." },
+    { id: "ls-final", cls: "ls", type: "exam", due: "2026-12-07T08:00", end: "11:00", title: "LS 15 Final", weight: "250 pts", notes: "250 pts. Cumulative with emphasis on post-midterm topics. Room TBA." },
+    { id: "ls-ev-1126", cls: "ls", type: "event", due: "2026-11-26", title: "Thanksgiving: no LS 15 lecture" },
+
+    // ---------- DJS 10A ----------
+    { id: "djs-r-1026", cls: "djs", type: "reading", due: "2026-10-26T11:00", title: "Read: Data Grab (Intro + Ch. 1); Siddique, “The Imperial Origins of Big Data”", notes: "Lecture: Imperialism and Data (Bhaumik). Optional: girmit.org, Invasion of America map, Colonial Frontier Massacres map." },
+    { id: "djs-j-w5", cls: "djs", type: "due", weekOf: true, due: "2026-10-26", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-r-1028", cls: "djs", type: "reading", due: "2026-10-28T11:00", title: "Read: Galton (1885) Anthropometric Laboratory; Buolamwini on Amazon Rekognition; Galton “Composite Portraits”", notes: "Lecture: Francis Galton and the Anthropometric Sciences. Also look at the Algorithmic Justice League." },
+    { id: "djs-a3", cls: "djs", type: "due", due: "2026-11-01T23:59", title: "Assignment #3: Get to Know a Dataset", weight: "10%", notes: "Where did the data come from? Who collected it, and why? What can (and can’t) you do with it? 10% of grade. Late = one letter grade per day." },
+    { id: "djs-r-1102", cls: "djs", type: "reading", due: "2026-11-02T11:00", title: "Read: “What Gets Counted Counts” (Data Feminism)" },
+    { id: "djs-j-w6", cls: "djs", type: "due", weekOf: true, due: "2026-11-02", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-r-1104", cls: "djs", type: "reading", due: "2026-11-04T11:00", title: "Explore: L.A. Data Justice Hub, Latino Data Hub, Million Dollar Hoods", notes: "Lecture: Learning about Los Angeles through Data. Writing topic: writing a good sentence." },
+    { id: "djs-a4", cls: "djs", type: "due", due: "2026-11-08T23:59", title: "Data Portrait", weight: "10%", notes: "Critical data visualization with basic analysis: 500 words + a visualization. 10% of grade." },
+    { id: "djs-r-1109", cls: "djs", type: "reading", due: "2026-11-09T11:00", title: "Read: Ngai, “Architecture of Race in American Immigration Law”; Kelly (Wired) on DOGE; Chinese Exclusion Act video", notes: "Ngai is 26 pages, so start early." },
+    { id: "djs-j-w7", cls: "djs", type: "due", weekOf: true, due: "2026-11-09", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-ev-1111", cls: "djs", type: "event", due: "2026-11-11", title: "Veterans Day: no DJS lecture" },
+    { id: "djs-ess-start", cls: "djs", type: "todo", suggested: true, due: "2026-11-14", title: "Start drafting your Keywords essay", notes: "Rough draft (1,250–1,500 words target) is due 11/23." },
+    { id: "djs-r-1116", cls: "djs", type: "reading", due: "2026-11-16T11:00", title: "Explore: Mapping Inequality (“read about redlining” modules + datasets)", notes: "Datasets contain offensive, racist language from 1930s–40s government documents. Spreadsheets and a Colab notebook are linked on BruinLearn." },
+    { id: "djs-j-w8", cls: "djs", type: "due", weekOf: true, due: "2026-11-16", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-r-1118", cls: "djs", type: "reading", due: "2026-11-18T11:00", title: "Review Mapping Inequality site and data", notes: "Redlining Pt. II." },
+    { id: "djs-matrix", cls: "djs", type: "todo", due: "2026-11-23T11:00", title: "Watch The Matrix before lecture", notes: "In-person screenings will be announced, or stream it yourself." },
+    { id: "djs-j-w9", cls: "djs", type: "due", weekOf: true, due: "2026-11-23", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-a5", cls: "djs", type: "due", due: "2026-11-23T23:59", conflict: true, title: "Assignment #5: Keywords essay ROUGH DRAFT", weight: "Ungraded", notes: "Ungraded, for peer review. The syllabus says “Su Nov. 23,” but Nov 23 is a Monday. Submitting by Sun 11/22 is safe. Confirm on BruinLearn." },
+    { id: "djs-ev-1125", cls: "djs", type: "event", due: "2026-11-25", title: "No DJS lecture today" },
+    { id: "djs-r-1130", cls: "djs", type: "reading", due: "2026-11-30T11:00", title: "Read: Ruha Benjamin, Race After Technology (Intro + “Retooling Solidarity”); Ida B. Wells Just Data Lab; Maria Ressa", notes: "Lecture: Data Surveillance, Data Defiance." },
+    { id: "djs-j-w10", cls: "djs", type: "due", weekOf: true, due: "2026-11-30", title: "Reading & Lecture Journal, due in section" },
+    { id: "djs-a6", cls: "djs", type: "due", due: "2026-12-09T23:59", conflict: true, title: "Assignment #6: Keywords essay FINAL", weight: "30%", notes: "1,250–1,500 words, 30% of your grade. The schedule says 12/9; the assignment table says “W Dec. 10” (Dec 10 is a Thursday). Planning for 12/9 is safe." },
+
+    // ---------- shared ----------
+    { id: "ev-1126", cls: "other", type: "event", due: "2026-11-26", title: "Thanksgiving: no classes, no sections", source: "UCLA calendar" }
+  ],
+
+  undated: [
+    { id: "djs-reflect", cls: "djs", type: "exam", title: "DJS final reflection (blue-book essay)", weight: "10%", notes: "10%. During finals week (Dec 7–11), time and room TBA. You can use your Reading & Lecture Journal." },
+    { id: "djs-peer", cls: "djs", type: "todo", title: "DJS peer review of rough drafts", notes: "Happens after the 11/23 rough draft. Date not in the syllabus." },
+    { id: "m-quiz", cls: "math", type: "event", title: "Math quizzes (about 6) in discussion, dates set by your TA" }
+  ]
+};
+
+(function(){
+"use strict";
+const D=PLANNER_DATA;
+const CLS={}; D.classes.forEach(c=>{CLS[c.id]=c;}); CLS.other={id:"other",code:"Other",source:"Added by you"};
+const TYPE_LABEL={exam:"Exam",due:"Due",reading:"Reading",todo:"To do",event:"Note"};
+const ST={none:{icon:"○",label:"Not started"},prog:{icon:"•",label:"In progress"},done:{icon:"✓",label:"Done"},over:{icon:"!",label:"Overdue"}};
+const STORE_KEY="fall26-planner-v1", PREF_KEY="fall26-planner-prefs";
+const reduced=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $=id=>document.getElementById(id);
+
+// ---------- dates ----------
+function parse(d){const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)(?:T(\d\d):(\d\d))?$/); if(!m) return null;
+  return new Date(+m[1],+m[2]-1,+m[3],m[4]?+m[4]:0,m[5]?+m[5]:0);}
+const Q_START=parse(D.term.week1Monday), TRACK_FROM=parse(D.term.trackingStarts), Q_END=parse(D.term.lastDay);
+const hasTime=d=>d.includes("T");
+const sod=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate());
+const addDays=(x,n)=>new Date(x.getFullYear(),x.getMonth(),x.getDate()+n);
+function weekNum(x){const diff=Math.round((sod(x)-Q_START)/864e5); if(diff<0) return 0; const w=Math.floor(diff/7)+1; return w>10?11:w;}
+function weekStart(w){return w===0?addDays(Q_START,-7):addDays(Q_START,(w-1)*7);}
+function endOf(it){
+  const s=parse(it.due);
+  if(it.weekOf){const e=addDays(weekStart(weekNum(s)),6); return new Date(e.getFullYear(),e.getMonth(),e.getDate(),23,59);}
+  if(it.end){const p=it.end.split(":"); return new Date(s.getFullYear(),s.getMonth(),s.getDate(),+p[0],+p[1]);}
+  if(!hasTime(it.due)) return new Date(s.getFullYear(),s.getMonth(),s.getDate(),23,59);
+  return s;
+}
+const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DOWL=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"], MONL=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function fmtTime(x){let h=x.getHours(),m=x.getMinutes(),ap=h>=12?"PM":"AM"; h=h%12||12; return h+(m?":"+String(m).padStart(2,"0"):"")+" "+ap;}
+function fmtHM(s){const p=s.split(":"); return fmtTime(new Date(2026,0,1,+p[0],+p[1]));}
+function fmtDay(x){return DOW[x.getDay()]+" "+MON[x.getMonth()]+" "+x.getDate();}
+function rel(due,now){
+  const ms=due-now; if(ms<0) return {txt:"",cls:""};
+  const dd=Math.round((sod(due)-sod(now))/864e5);
+  if(dd===0){const h=Math.floor(ms/36e5); return {txt:h<1?("in "+Math.max(1,Math.round(ms/6e4))+" min"):("in "+h+" hr"),cls:"hot"};}
+  if(dd===1) return {txt:"tomorrow",cls:ms<864e5?"hot":"warm"};
+  if(dd<=3) return {txt:"in "+dd+" days",cls:"warm"};
+  if(dd<14) return {txt:"in "+dd+" days",cls:""};
+  return {txt:"in "+Math.round(dd/7)+" wks",cls:""};
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function greetingFor(now){const h=now.getHours(); return h>=5&&h<12?"Good morning":h>=12&&h<17?"Good afternoon":h>=17&&h<21?"Good evening":"Good night";}
+
+// ---------- saved state (check-offs, in-progress marks, your added tasks) ----------
+// check-offs carried over from the Claude version; used only until this browser saves its own
+const SEED_STATE={"done":{"djs-a3":true,"djs-a4":true,"djs-ann2":true,"djs-j-w5":true,"djs-j-w6":true,"djs-j-w7":true,"djs-r-1026":true,"djs-r-1028":true,"djs-r-1102":true,"djs-r-1104":true,"ls-debate":true,"ls-debq-w6":true,"ls-mid":true,"ls-mid-prep":true,"ls-r-1027":true,"ls-r-1103":true,"ls-r-1105":true,"ls-r-1110":true,"ls-sss":true,"ls-sss-signup":true,"m-hw-w4":true,"m-hw-w5":true,"m-hw-w6":true,"m-r-w5":true,"m-r-w6":true,"m-r-w7":true},"prog":{},"custom":[]};
+let state=norm(SEED_STATE);
+let prefs={f:"all",hide:false,view:"week",sort:"asc",st:"all"};
+const K_OLD={do:"todo",read:"reading"}, K_NEW={todo:"do",reading:"read"};
+function norm(s){
+  const o={done:{},prog:{},custom:[]};
+  if(s&&s.done&&typeof s.done==="object") for(const k in s.done) if(s.done[k]===true) o.done[k]=true;
+  if(s&&s.prog&&typeof s.prog==="object") for(const k in s.prog) if(s.prog[k]===true) o.prog[k]=true;
+  if(s&&Array.isArray(s.custom)) o.custom=s.custom.filter(x=>x&&typeof x.id==="string"&&typeof x.t==="string"&&typeof x.d==="string"&&parse(x.d)).slice(0,300)
+    .map(x=>({id:x.id,c:CLS[x.c]?x.c:"other",k:["due","do","read","exam"].includes(x.k)?x.k:"do",d:x.d,t:x.t.slice(0,140)}));
+  return o;
+}
+function customItems(){return state.custom.map(x=>({id:x.id,cls:x.c,type:K_OLD[x.k]||x.k,due:x.d,title:x.t,mine:true,source:"Added by you"}));}
+try{const s=JSON.parse(localStorage.getItem(STORE_KEY)||"null"); if(s) state=norm(s);}catch(e){}
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"null"); if(p) prefs=Object.assign(prefs,p);}catch(e){}
+function saveLocal(){try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(prefs));}catch(e){}}
+const openSet=new Set();
+
+function all(){return D.assignments.concat(customItems());}
+function isDone(it){return it.id in state.done?true:(it.status==="done"&&!(it.id in state.prog));}
+function isProg(it){return !!state.prog[it.id]||(it.status==="prog"&&!state.done[it.id]);}
+function tracked(it){return !it.due||endOf(it)>=TRACK_FROM;}
+function statusOf(it,now){
+  if(isDone(it)) return "done";
+  if(it.due&&tracked(it)&&endOf(it)<now) return "over";
+  return isProg(it)?"prog":"none";
+}
+function visible(it){return prefs.f==="all"||it.cls===prefs.f||(it.cls==="other"&&it.type==="event");}
+function passes(it,now){
+  if(it.type==="event") return prefs.st==="all";
+  const s=statusOf(it,now);
+  if(prefs.hide&&s==="done") return false;
+  return prefs.st==="all"||s===prefs.st;
+}
+function timeText(it){
+  if(it.weekOf) return it.type==="reading"?"this week":"in section this week";
+  if(!hasTime(it.due)) return it.type==="due"?"due that day":"";
+  const s=parse(it.due);
+  if(it.type==="exam") return fmtTime(s)+(it.end?"–"+fmtHM(it.end):"");
+  if(it.type==="due") return "due "+fmtTime(s);
+  if(it.type==="reading") return "before "+fmtTime(s)+" class";
+  return fmtTime(s);
+}
+function whenText(it){
+  const s=parse(it.due);
+  if(it.weekOf) return "week of "+MON[s.getMonth()]+" "+s.getDate()+(it.type==="reading"?"":" · in section");
+  const tt=timeText(it); return fmtDay(s)+(tt?" · "+tt:"");
+}
+
+// ---------- item rendering ----------
+function itemHTML(it,now,opts){
+  opts=opts||{};
+  const st=statusOf(it,now), prog=isProg(it), c=CLS[it.cls]||CLS.other;
+  let meta='<span class="ctag">'+esc(c.code)+'</span><span class="kind">'+TYPE_LABEL[it.type]+'</span>';
+  if(opts.showDate&&it.due) meta+='<span>'+esc(whenText(it))+'</span>';
+  else if(it.due){const tt=timeText(it); if(tt) meta+='<span>'+esc(tt)+'</span>';}
+  if(it.due&&st!=="done"&&st!=="over"&&(it.type==="due"||it.type==="exam")){
+    const r=rel(it.type==="exam"&&!it.weekOf?parse(it.due):endOf(it),now); if(r.txt) meta+='<span class="rel '+r.cls+'">'+r.txt+'</span>';}
+  const label=st==="over"&&prog?"Overdue · in progress":ST[st].label;
+  const hint=st==="done"?"":(prog?" Tap to mark not started.":" Tap to mark in progress.");
+  meta+='<button type="button" class="status s-'+st+'" data-prog="'+esc(it.id)+'"'+(st==="done"?" disabled":"")+' aria-label="Status: '+label+"."+hint+'"><span aria-hidden="true">'+ST[st].icon+'</span> '+label+'</button>';
+  if(it.suggested) meta+='<span class="pill">suggested</span>';
+  if(it.conflict) meta+='<span class="pill flag">⚠ date conflict</span>';
+  if(it.mine) meta+='<span class="pill">added</span>';
+  const open=openSet.has(it.id)?" open":"";
+  const more='<details class="more" data-id="'+esc(it.id)+'"'+open+'><summary>Details</summary>'
+    +(it.notes?'<div class="note">'+esc(it.notes)+'</div>':"")
+    +'<div class="src">'+(it.weight?"Weight: "+esc(it.weight)+" · ":"")+"Source: "+esc(it.suggested?"Suggested by Claude":(it.source||c.source||""))+'</div>'
+    +(it.mine?'<button class="rm" type="button" data-rm="'+esc(it.id)+'">Remove this task</button>':"")+'</details>';
+  return '<div class="item t-'+it.type+(st==="done"?" is-done":"")+'"><input class="cb" type="checkbox" id="cb-'+esc(it.id)+'" data-id="'+esc(it.id)+'"'+(st==="done"?" checked":"")+' aria-label="Mark done: '+esc(it.title)+'">'
+    +'<div class="body"><label class="ttl" for="cb-'+esc(it.id)+'">'+esc(it.title)+'</label><div class="meta">'+meta+'</div>'+more+'</div></div>';
+}
+function eventHTML(it){const c=CLS[it.cls]||CLS.other; return '<div class="event">'+(it.cls!=="other"?'<span class="ctag" style="font-style:normal">'+esc(c.code)+'</span>':"")+'<span>'+esc(it.title)+'</span></div>';}
+
+// ---------- static parts (still built from PLANNER_DATA) ----------
+let tickerHTML="";
+function renderStatic(){
+  $("termLabel").textContent=D.term.label; $("outro").textContent=D.owner;
+  $("classChips").innerHTML='<button class="chip" type="button" id="f-all" data-f="all">All classes</button>'
+    +D.classes.map(c=>'<button class="chip" type="button" id="f-'+c.id+'" data-f="'+c.id+'">'+esc(c.code)+'</button>').join("");
+  $("addCourse").innerHTML=D.classes.map(c=>'<option value="'+c.id+'">'+esc(c.code)+'</option>').join("")+'<option value="other">Other</option>';
+  $("routines").innerHTML=D.routines.map(r=>'<li><div><span class="ctag">'+esc(CLS[r.cls].code)+'</span> <b>'+esc(r.title)+'</b></div><p style="margin:0">'+esc(r.text)+'</p></li>').join("");
+  $("classInfo").innerHTML=D.classes.map(c=>'<details class="course" data-id="__c-'+c.id+'"><summary>'+esc(c.code)+' · '+esc(c.instructor)+'</summary><p class="cname">'+esc(c.name)+' · source: '+esc(c.source)+'</p><dl>'
+    +c.info.map(r=>'<dt>'+esc(r[0])+'</dt><dd>'+esc(r[1])+'</dd>').join("")+'</dl></details>').join("");
+}
+
+// ---------- main render ----------
+function render(){
+  const now=new Date(), today=sod(now), curW=weekNum(now);
+  $("greetA").textContent=greetingFor(now)+","; $("greetBt").textContent=D.owner; $("greet").setAttribute("aria-label",greetingFor(now)+", "+D.owner);
+  const items=all().filter(x=>x.due&&parse(x.due));
+  const tasks=items.filter(x=>x.type!=="event");
+
+  // ----- snapshot (all classes, ignores planner filters) -----
+  $("snapDate").textContent=DOWL[now.getDay()]+", "+MONL[now.getMonth()]+" "+now.getDate()+", "+now.getFullYear();
+  const frac=Math.max(0,Math.min(1,(now-Q_START)/(addDays(Q_END,1)-Q_START)));
+  const wkLabel=curW===0?"Before Week 1":curW===11?(now>addDays(Q_END,1)?"Quarter finished":"Finals week"):"Week "+curW+" of "+D.term.instructionWeeks;
+  $("heroCap").innerHTML=esc(DOWL[now.getDay()]+", "+MONL[now.getMonth()]+" "+now.getDate())+"<br>"+esc(wkLabel);
+  $("snapSub").innerHTML='<span class="caps">'+wkLabel+'</span><span class="bar" style="width:160px" role="img" aria-label="'+Math.round(frac*100)+'% of the quarter done"><i style="width:'+(frac*100).toFixed(1)+'%"></i></span><span>'+Math.round(frac*100)+'% of the quarter</span>';
+  const byEnd=(a,b)=>endOf(a)-endOf(b);
+  const open=tasks.filter(x=>tracked(x)&&!isDone(x));
+  const dueToday=open.filter(x=>!x.weekOf&&+sod(parse(x.due))===+today&&endOf(x)>=now).sort(byEnd);
+  const horizon=addDays(today,8);
+  const dueWeek=open.filter(x=>endOf(x)>=now&&endOf(x)<horizon&&!dueToday.includes(x)).sort(byEnd);
+  const over=open.filter(x=>endOf(x)<now).sort(byEnd);
+  const evToday=items.filter(x=>x.type==="event"&&+sod(parse(x.due))===+today);
+  const row=x=>'<li><span class="t"><span class="ctag">'+esc((CLS[x.cls]||CLS.other).code)+'</span> '+esc(x.title)+(isProg(x)?' <span class="pill">• in progress</span>':"")+'</span><span class="w">'+esc(whenText(x))+'</span></li>';
+  const list=(arr,none)=>arr.length?'<ul class="slist">'+arr.map(row).join("")+'</ul>':'<p class="none">'+none+'</p>';
+  $("nToday").textContent=dueToday.length; $("nWeek").textContent=dueWeek.length; $("nOver").textContent=over.length;
+  $("sToday").innerHTML=list(dueToday,"Nothing left due today.")+(evToday.length?'<ul class="slist" style="margin-top:9px">'+evToday.map(x=>'<li class="ev">'+esc(x.title)+'</li>').join("")+'</ul>':"");
+  $("sWeek").innerHTML=list(dueWeek,"Nothing due in the next 7 days.");
+  $("sOver").innerHTML=list(over,"Nothing overdue.");
+  const undTasks=D.undated.filter(x=>x.type!=="event");
+  let totalOpen=0;
+  $("sOpen").innerHTML=D.classes.map(c=>{
+    const mine=tasks.filter(x=>x.cls===c.id&&tracked(x)).concat(undTasks.filter(x=>x.cls===c.id));
+    const o=mine.filter(x=>!isDone(x)), dl=o.filter(x=>x.type==="due"||x.type==="exam").length, pct=mine.length?(mine.length-o.length)/mine.length*100:0;
+    totalOpen+=o.length;
+    return '<div class="crow"><b>'+esc(c.code)+'</b><span class="n">'+o.length+' open · '+dl+' deadline'+(dl===1?"":"s")+' or exam'+(dl===1?"":"s")+'</span><span class="bar" role="img" aria-label="'+Math.round(pct)+'% checked off"><i style="width:'+pct.toFixed(1)+'%"></i></span></div>';
+  }).join("");
+  const otherOpen=tasks.filter(x=>x.cls==="other"&&tracked(x)&&!isDone(x)).length;
+  if(otherOpen){totalOpen+=otherOpen; $("sOpen").innerHTML+='<div class="crow"><b>Other</b><span class="n">'+otherOpen+' open</span></div>';}
+  $("nOpen").textContent=totalOpen;
+
+  // ----- ticker: live facts from the planner, scrolling between the sections -----
+  const nextExam=items.filter(x=>x.type==="exam"&&!x.weekOf&&endOf(x)>=now).sort(byEnd)[0], nextDue=open.filter(x=>x.type==="due"&&endOf(x)>=now).sort(byEnd)[0];
+  const facts=[wkLabel, dueWeek.length+" due in the next 7 days"];
+  if(nextExam){const dd=Math.round((sod(parse(nextExam.due))-today)/864e5); facts.push(nextExam.title+(dd===0?" today":dd===1?" tomorrow":" in "+dd+" days"));}
+  if(over.length) facts.push(over.length+" overdue");
+  if(nextDue) facts.push("Next: "+nextDue.title+" · "+fmtDay(endOf(nextDue)));
+  facts.push(totalOpen+" open");
+  const tk=facts.map((f,i)=>'<span'+(i%2?"":' class="fill"')+'>'+esc(f)+'</span><span>/</span>').join("");
+  if(tk!==tickerHTML){tickerHTML=tk; $("ticker").innerHTML=tk+tk; $("ticker").style.animationDuration=Math.max(36,facts.join("").length*.75)+"s";}
+
+  // ----- quarter strip -----
+  const exams=items.filter(x=>x.type==="exam"&&!x.weekOf);
+  let sh="";
+  for(let w=0;w<=11;w++){
+    const pips=exams.filter(x=>weekNum(parse(x.due))===w).map(()=>'<i class="pip"></i>').join("");
+    sh+='<button type="button" class="wk'+(w<curW?" past":w===curW?" now":"")+'" data-wk="'+w+'" aria-label="'+(w===11?"Finals week":"Week "+w)+(w===curW?", current":"")+'">'+(w===11?"F":w)+'<span class="pips">'+pips+'</span></button>';
+  }
+  $("strip").innerHTML=sh;
+
+  // ----- controls -----
+  document.querySelectorAll("#classChips .chip").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===prefs.f)));
+  $("v-week").setAttribute("aria-pressed",String(prefs.view==="week")); $("v-list").setAttribute("aria-pressed",String(prefs.view==="list"));
+  $("hideDone").checked=!!prefs.hide; $("stSel").value=prefs.st; $("sortSel").value=prefs.sort; $("sortWrap").hidden=prefs.view!=="list";
+
+  // ----- agenda -----
+  const vis=items.filter(visible);
+  const byTime=(a,b)=>parse(a.due)-parse(b.due)||(a.type==="event")-(b.type==="event");
+  const archive=vis.filter(x=>x.type!=="event"&&!tracked(x)).sort(byTime);
+  let h="";
+  if(prefs.view==="list"){
+    const arr=vis.filter(x=>x.type!=="event"&&tracked(x)&&passes(x,now)).sort((a,b)=>(endOf(a)-endOf(b))*(prefs.sort==="desc"?-1:1));
+    h+=arr.length?'<div class="items">'+arr.map(x=>itemHTML(x,now,{showDate:true})).join("")+'</div>':'<p class="empty">Nothing matches these filters.</p>';
+  } else {
+    const curStart=weekStart(curW), overdue=[], past=[], byWeek=new Map();
+    for(const it of vis){
+      if(!tracked(it)) continue;
+      const end=endOf(it), st=it.type==="event"?"":statusOf(it,now);
+      if(st==="over"){ if(passes(it,now)) overdue.push(it); continue; }
+      if(end<curStart){ if(it.type!=="event") past.push(it); continue; }
+      if(!passes(it,now)) continue;
+      const w=weekNum(parse(it.due)); if(!byWeek.has(w)) byWeek.set(w,[]); byWeek.get(w).push(it);
+    }
+    if(overdue.length){overdue.sort(byTime);
+      h+='<section class="overdue"><h3>! Past due, not checked off ('+overdue.length+')</h3><div class="items">'+overdue.map(x=>itemHTML(x,now,{showDate:true})).join("")+'</div></section>';}
+    const weeks=[...byWeek.keys()].sort((a,b)=>a-b);
+    if(!weeks.length&&!overdue.length) h+='<p class="empty">Nothing matches these filters.</p>';
+    for(const w of weeks){
+      const lst=byWeek.get(w).sort(byTime), ws=weekStart(w), we=addDays(ws,6);
+      const load=D.classes.map(c=>{const n=lst.filter(x=>x.cls===c.id&&(x.type==="due"||x.type==="exam")).length; return n?'<span>'+esc(c.code)+' · '+n+'</span>':"";}).join("");
+      h+='<section class="week" id="wk-'+w+'"><div class="week-h"><h3>'+(w===11?"Finals week":"Week "+w)+'</h3>'+(w===curW?'<span class="nowtag">This week</span>':"")+'<span class="range">'+MON[ws.getMonth()]+" "+ws.getDate()+" – "+MON[we.getMonth()]+" "+we.getDate()+'</span><span class="load">'+load+'</span></div>';
+      const span=lst.filter(x=>x.weekOf), dayItems=lst.filter(x=>!x.weekOf);
+      if(span.length) h+='<div class="day"><div class="dlabel">Any<br>day</div><div class="items">'+span.map(x=>itemHTML(x,now)).join("")+'</div></div>';
+      const days=new Map();
+      for(const it of dayItems){const k=+sod(parse(it.due)); if(!days.has(k)) days.set(k,[]); days.get(k).push(it);}
+      for(const [k,arr] of days){
+        const d=new Date(k), isT=k===+today, isTm=k===+addDays(today,1);
+        h+='<div class="day'+(isT?" is-today":"")+'"><div class="dlabel"><b>'+d.getDate()+'</b>'+DOW[d.getDay()]+" "+MON[d.getMonth()]+(isT?'<br><span class="tag">Today</span>':isTm?'<br><span class="tag">Tmrw</span>':"")+'</div><div class="items">'+arr.map(x=>x.type==="event"?eventHTML(x):itemHTML(x,now)).join("")+'</div></div>';
+      }
+      h+='</section>';
+    }
+    if(past.length){past.sort(byTime);
+      h+='<details class="archive" data-id="__past"'+(openSet.has("__past")?" open":"")+'><summary>Finished in earlier weeks ('+past.length+')</summary><div class="items">'+past.map(x=>itemHTML(x,now,{showDate:true})).join("")+'</div></details>';}
+  }
+  if(archive.length) h+='<details class="archive" data-id="__archive"'+(openSet.has("__archive")?" open":"")+'><summary>Earlier this quarter, before tracking began ('+archive.length+')</summary><div class="items">'+archive.map(x=>itemHTML(x,now,{showDate:true})).join("")+'</div></details>';
+  $("agenda").innerHTML=h;
+
+  // ----- due next -----
+  const nxt=vis.filter(x=>(x.type==="due"||x.type==="exam")&&!isDone(x)&&endOf(x)>=now).sort(byEnd).slice(0,5);
+  $("next").innerHTML=nxt.length?nxt.map(x=>{const r=rel(x.type==="exam"&&!x.weekOf?parse(x.due):endOf(x),now);
+    return '<li><span><span class="ctag">'+esc((CLS[x.cls]||CLS.other).code)+'</span> <b>'+esc(x.title)+'</b></span><span class="when '+r.cls+'">'+esc(whenText(x))+(r.txt?" · "+r.txt:"")+'</span></li>';}).join(""):'<li class="none">Nothing due. Nice.</li>';
+
+  // ----- exams -----
+  const ex=vis.filter(x=>x.type==="exam"&&!x.weekOf&&endOf(x)>=now).sort(byTime);
+  $("exams").innerHTML=ex.length?ex.map(x=>{const s=parse(x.due), dd=Math.round((sod(s)-today)/864e5);
+    return '<div class="exam"><div class="days"><b>'+dd+'</b><small>'+(dd===1?"day":"days")+'</small></div><div><strong>'+esc(x.title)+'</strong><span>'+fmtDay(s)+" · "+esc(timeText(x))+(x.weight?" · "+esc(x.weight):"")+'</span></div></div>';}).join(""):'<p class="none">No exams ahead for this filter.</p>';
+
+  // ----- undated -----
+  const und=D.undated.filter(visible).filter(x=>passes(x,now));
+  $("undated").innerHTML=und.map(x=>x.type==="event"?eventHTML(x):itemHTML(x,now)).join("")||'<p class="none">Nothing here.</p>';
+}
+
+// ---------- persistence (account-backed when available, this device otherwise) ----------
+let dbRef=null, writing=false, dirty=false;
+function setSync(t){$("sync").textContent=t;}
+function payload(){return {v:1,done:state.done,prog:state.prog,custom:state.custom};}
+async function push(){
+  saveLocal();
+  if(!dbRef) return;
+  if(writing){dirty=true;return;}
+  writing=true;
+  try{await dbRef.set(payload()); setSync("Saved to your Claude account · syncs across your devices");}
+  catch(e){
+    if(e&&e.code==="unavailable"){await new Promise(r=>setTimeout(r,800+Math.random()*800)); try{await dbRef.set(payload());}catch(e2){setSync("Couldn’t reach your account. Saved on this device for now.");}}
+    else if(e&&e.code==="quota_exceeded"){setSync("Your planner storage is full. Remove a few added tasks.");}
+    else setSync("Couldn’t save to your account. Saved on this device for now.");
+  }
+  writing=false;
+  if(dirty){dirty=false;push();}
+}
+(async function connect(){
+  try{
+    const db=window.claude&&window.claude.use?await window.claude.use("db"):null;
+    if(!db){setSync("Saving on this device only");return;}
+    dbRef=db.doc("planner/state");
+    let first=true;
+    dbRef.onSnapshot(snap=>{
+      if(writing||dirty) return;
+      if(snap.exists){state=norm(snap.data()); saveLocal(); render();}
+      else if(first&&(Object.keys(state.done).length||Object.keys(state.prog).length||state.custom.length)){push();}
+      first=false;
+      setSync("Saved to your Claude account · syncs across your devices");
+    },()=>{setSync("Saving on this device only");});
+  }catch(e){setSync("Saving on this device only");}
+})();
+
+// ---------- hero, nav, reveal ----------
+const hero=$("top");
+function goTo(id,instant){const el=$(id); if(!el) return; const y=id==="top"?0:el.getBoundingClientRect().top+window.scrollY-64;
+  window.scrollTo({top:y,behavior:(reduced||instant)?"auto":"smooth"});}
+function playHero(){hero.classList.remove("play"); void hero.offsetWidth; hero.classList.add("play");}
+let io=null;
+function armReveals(){
+  if(reduced||!("IntersectionObserver" in window)) return;
+  if(!io) io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){e.target.classList.remove("pre"); io.unobserve(e.target);}});},{threshold:.08});
+  document.querySelectorAll(".reveal").forEach(el=>{const r=el.getBoundingClientRect(); if(r.top>window.innerHeight*.9){el.classList.add("pre"); io.observe(el);}});
+}
+function showHero(smooth){
+  render();
+  window.scrollTo({top:0,behavior:(smooth&&!reduced)?"smooth":"auto"});
+  playHero();
+  setTimeout(armReveals,smooth?900:0);
+}
+function markNav(){
+  const y=window.innerHeight*.45, p=$("planner").getBoundingClientRect().top, t=$("today").getBoundingClientRect().top;
+  const cur=p<y?"planner":t<y?"today":"top";
+  document.querySelectorAll(".nav button").forEach(b=>{if(b.dataset.go===cur) b.setAttribute("aria-current","true"); else b.removeAttribute("aria-current");});
+}
+let ticking=false;
+window.addEventListener("scroll",()=>{if(ticking) return; ticking=true; requestAnimationFrame(()=>{ticking=false; markNav();});},{passive:true});
+
+// Return after more than 5 minutes hidden or unfocused: back to the greeting, recomputed.
+const AWAY_MS=5*60*1000; let awayAt=null;
+function away(){if(awayAt===null) awayAt=Date.now();}
+function back(){if(awayAt===null) return; const gone=Date.now()-awayAt; awayAt=null; if(gone>AWAY_MS) showHero(true); else render();}
+document.addEventListener("visibilitychange",()=>{if(document.hidden) away(); else back();});
+window.addEventListener("blur",away);
+window.addEventListener("focus",back);
+window.addEventListener("pageshow",e=>{if(e.persisted) showHero(false);});
+
+// ---------- events ----------
+document.addEventListener("change",e=>{
+  const t=e.target;
+  if(t.matches&&t.matches("input.cb[data-id]")){
+    const id=t.dataset.id;
+    if(t.checked){state.done[id]=true; delete state.prog[id];} else delete state.done[id];
+    render(); push();
+  } else if(t.id==="hideDone"){prefs.hide=t.checked; savePrefs(); render();}
+  else if(t.id==="stSel"){prefs.st=t.value; savePrefs(); render();}
+  else if(t.id==="sortSel"){prefs.sort=t.value; savePrefs(); render();}
+});
+document.addEventListener("click",e=>{
+  const c=sel=>e.target.closest&&e.target.closest(sel);
+  let el;
+  if((el=c("[data-go]"))){goTo(el.dataset.go); return;}
+  if((el=c("[data-f]"))){prefs.f=el.dataset.f; savePrefs(); render(); return;}
+  if((el=c("[data-view]"))){prefs.view=el.dataset.view; savePrefs(); render(); return;}
+  if((el=c("[data-prog]"))){const id=el.dataset.prog; if(state.prog[id]) delete state.prog[id]; else state.prog[id]=true; render(); push(); return;}
+  if((el=c("[data-wk]"))){
+    if(prefs.view!=="week"){prefs.view="week"; savePrefs(); render();}
+    let w=+el.dataset.wk, target=null; for(let i=w;i<=11&&!target;i++) target=$("wk-"+i);
+    (target||$("agenda")).scrollIntoView({behavior:reduced?"auto":"smooth",block:"start"}); return;}
+  if((el=c("[data-rm]"))){const id=el.dataset.rm; state.custom=state.custom.filter(x=>x.id!==id); delete state.done[id]; delete state.prog[id]; render(); push();}
+});
+document.addEventListener("toggle",e=>{const d=e.target; if(d.tagName==="DETAILS"&&d.dataset.id){if(d.open) openSet.add(d.dataset.id); else openSet.delete(d.dataset.id);}},true);
+$("addForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const t=$("addTitle").value.trim(), date=$("addDate").value, time=$("addTime").value, c=$("addCourse").value, k=$("addKind").value, msg=$("formMsg");
+  if(!t||!/^\d{4}-\d\d-\d\d$/.test(date)){msg.textContent="Add a task name and a date.";return;}
+  state.custom.push({id:"c-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:c,k:K_NEW[k]||k,t:t.slice(0,140),d:date+(time?"T"+time:"")});
+  render(); push(); e.target.reset(); msg.textContent="Added: “"+t+"”";
+});
+setInterval(()=>{if(document.hidden) return; const a=document.activeElement; if(a&&a.closest&&a.closest("form,select")) return; render();},60*1000);
+
+// ---------- hello screen: fit the name to the width, and turn the crystal ----------
+function fitName(){
+  const el=$("greetBt"); el.style.fontSize="100px";
+  const w=el.getBoundingClientRect().width||1, vw=document.documentElement.clientWidth, vh=window.innerHeight;
+  el.style.fontSize=Math.max(40,Math.min((vw*.9-32)/w*100,vh*.42)).toFixed(1)+"px";
+}
+function makeObj(host,o){
+  const cs=host?host.querySelectorAll("canvas.gem"):[], c=cs[0], c2=cs[1]||null; if(!c||!c.getContext) return;
+  const g=c.getContext("2d"), g2=c2?c2.getContext("2d"):null, TAU=Math.PI*2;
+  const sub=(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+        unit=a=>{const m=Math.hypot(a[0],a[1],a[2])||1; return [a[0]/m,a[1]/m,a[2]/m];};
+  // a tube swept along a closed path: a (p,q) torus knot when q>0, a twisted band when q is 0
+  const S=o.seg, M=o.sides, V=[], F=[], FL=[], C=[];
+  const path=t=>{const r=o.q?(Math.cos(o.q*t)+2)/3:1; return [r*Math.cos(o.p*t),r*Math.sin(o.p*t),o.q?-Math.sin(o.q*t)/3:0];};
+  for(let i=0;i<S;i++){
+    const t=i/S*TAU, P0=path(t), T=unit(sub(path(t+.001),path(t-.001)));
+    const out=o.q?[Math.cos(o.p*t)*Math.cos(o.q*t),Math.sin(o.p*t)*Math.cos(o.q*t),-Math.sin(o.q*t)]:[Math.cos(t),Math.sin(t),0];
+    const N1=unit(sub(out,T.map(x=>x*dot(out,T)))), N2=cross(T,N1);
+    C.push(P0);
+    for(let j=0;j<M;j++){const a=j/M*TAU+o.twist*t, ca=Math.cos(a)*o.r, sa=Math.sin(a)*o.r*(o.flat||1); V.push([P0[0]+ca*N1[0]+sa*N2[0],P0[1]+ca*N1[1]+sa*N2[1],P0[2]+ca*N1[2]+sa*N2[2]]);}
+  }
+  const wrapJ=Math.round(o.twist*M)%M;   // how far the cross-section has turned by the time the loop closes
+  for(let i=0;i<S;i++) for(let j=0;j<M;j++){
+    const last=i===S-1, i2=(i+1)%S, ja=last?(j+wrapJ)%M:j, jb=last?(j+1+wrapJ)%M:(j+1)%M, q=[i*M+j,i2*M+ja,i2*M+jb,i*M+(j+1)%M];
+    const a=V[q[0]],b=V[q[1]],d=V[q[2]],e=V[q[3]], n=cross(sub(d,a),sub(e,b)), cen=[(a[0]+b[0]+d[0]+e[0])/4,(a[1]+b[1]+d[1]+e[1])/4,(a[2]+b[2]+d[2]+e[2])/4];
+    const mid=[(C[i][0]+C[i2][0])/2,(C[i][1]+C[i2][1])/2,(C[i][2]+C[i2][2])/2];
+    F.push(q); FL.push(dot(n,sub(cen,mid))<0?-1:1);
+  }
+  // polished-metal shading: brightness depends on how far a facet tips up or down (bright sky, hard dark horizon, lit underside), plus two coloured glints
+  const RAMP=[[-1,.5],[-.75,.8],[-.5,.3],[-.1,.07],[.05,.06],[.14,.3],[.5,.62],[.78,1],[1,.85]];
+  const ramp=v=>{for(let i=1;i<RAMP.length;i++) if(v<=RAMP[i][0]){const a=RAMP[i-1],b=RAMP[i]; return a[1]+(b[1]-a[1])*(v-a[0])/(b[0]-a[0]);} return .85;};
+  const GL=[[unit([.85,-.15,.5]),[44,96,214],4.5,.6],[unit([-.3,-.8,.5]),[222,150,46],4.5,.55]];
+  let W=0,H=0,dpr=1,raf=0,running=false,px=0,py=0,tpx=0,tpy=0,blank=false;const t0=performance.now();
+  function size(){dpr=Math.min(2,window.devicePixelRatio||1); const r=c.getBoundingClientRect(); W=r.width; H=r.height; [c,c2].forEach(k=>{if(k){k.width=Math.round(W*dpr); k.height=Math.round(H*dpr);}});}
+  function draw(ms){
+    if(o.gate&&!o.gate()){if(!blank){g.setTransform(1,0,0,1,0,0); g.clearRect(0,0,c.width,c.height); blank=true;} return;}
+    blank=false; px+=(tpx-px)*.04; py+=(tpy-py)*.04;
+    const ay=(reduced?o.phase:(ms-t0)*o.speed+o.phase)+px*.3+(window.scrollY||0)*(o.scroll||0), tx=o.tiltX+py*.14, tz=o.tilt;
+    const cY=Math.cos(ay),sY=Math.sin(ay),cX=Math.cos(tx),sX=Math.sin(tx),cZ=Math.cos(tz),sZ=Math.sin(tz);
+    const pl=o.place(W,H), s=pl[0], ox=pl[1], oy=pl[2];
+    const P=V.map(v=>{let x=v[0]*cY+v[2]*sY, z=-v[0]*sY+v[2]*cY, y=v[1]; const yy=y*cX-z*sX; z=y*sX+z*cX; y=yy; const xx=x*cZ-y*sZ; y=x*sZ+y*cZ; x=xx; return [x,y,z];});
+    const vis=[];
+    for(let f=0;f<F.length;f++){
+      const q=F[f],a=P[q[0]],b=P[q[1]],d=P[q[2]],e=P[q[3]], ux=d[0]-a[0],uy=d[1]-a[1],uz=d[2]-a[2], wx=e[0]-b[0],wy=e[1]-b[1],wz=e[2]-b[2];
+      let nx=uy*wz-uz*wy, ny=uz*wx-ux*wz, nz=ux*wy-uy*wx; const m=(Math.hypot(nx,ny,nz)||1)*FL[f]; nx/=m; ny/=m; nz/=m;
+      if(nz>0) vis.push([(a[2]+b[2]+d[2]+e[2])/4,a,b,d,e,nx,ny,nz]);
+    }
+    vis.sort((u,v)=>u[0]-v[0]);
+    g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H); g.lineJoin="round"; g.lineWidth=.8;
+    for(const f of vis){
+      const k=ramp(f[6]); let r=232*k,gg=238*k,b=244*k;
+      for(const l of GL){const d=Math.pow(Math.max(0,f[5]*l[0][0]+f[6]*l[0][1]+f[7]*l[0][2]),l[2])*l[3]; r+=l[1][0]*d; gg+=l[1][1]*d; b+=l[1][2]*d;}
+      const col="rgb("+Math.min(255,r|0)+","+Math.min(255,gg|0)+","+Math.min(255,b|0)+")";
+      g.beginPath(); g.moveTo(ox+f[1][0]*s,oy-f[1][1]*s); g.lineTo(ox+f[2][0]*s,oy-f[2][1]*s); g.lineTo(ox+f[3][0]*s,oy-f[3][1]*s); g.lineTo(ox+f[4][0]*s,oy-f[4][1]*s); g.closePath();
+      g.fillStyle=col; g.strokeStyle=col; g.fill(); g.stroke();
+    }
+    if(g2){g2.setTransform(1,0,0,1,0,0); g2.clearRect(0,0,c2.width,c2.height); if(c.width&&c.height) g2.drawImage(c,0,0);}
+  }
+  function frame(ms){draw(ms); if(running) raf=requestAnimationFrame(frame);}
+  function start(){if(running) return; if(reduced){draw(0); return;} running=true; raf=requestAnimationFrame(frame);}
+  function stop(){running=false; cancelAnimationFrame(raf);}
+  let inView=true;
+  const resized=()=>{size(); if(!running) draw(performance.now());};
+  if("ResizeObserver" in window) new ResizeObserver(resized).observe(host); else window.addEventListener("resize",resized);
+  host.addEventListener("pointermove",e=>{if(W&&H){const r=host.getBoundingClientRect(); tpx=(e.clientX-r.left)/W-.5; tpy=(e.clientY-r.top)/H-.5;}});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden) stop(); else if(inView) start();});
+  if(reduced&&o.gate) window.addEventListener("scroll",()=>draw(0),{passive:true});
+  size(); draw(performance.now());
+  if("IntersectionObserver" in window) new IntersectionObserver(es=>{inView=es[0].isIntersecting; if(inView&&!document.hidden) start(); else stop();}).observe(host); else start();
+}
+// four different objects, one material: a trefoil knot, a triple-twisted band, a five-lobed knot, and a twisted square ring behind the page
+makeObj(hero,{p:2,q:3,seg:140,sides:14,r:.2,twist:0,phase:.6,speed:.00022,tiltX:.5,tilt:-.2,scroll:.0006,place:(W,H)=>W<700?[Math.min(W*.4,H*.3),W*.5,H*.5]:[Math.min(W*.24,H*.36),W*.57,H*.5]});
+makeObj($("bandToday"),{p:1,q:0,seg:72,sides:4,r:.34,flat:.22,twist:1.5,phase:2.4,speed:-.0003,tiltX:.9,tilt:.3,scroll:.0015,place:(W,H)=>[Math.min(W*(W<700?.19:.12),H*.34),W*(W<700?.8:.66),H*.5]});
+makeObj($("bandPlanner"),{p:2,q:5,seg:170,sides:10,r:.12,twist:0,phase:4.1,speed:.00026,tiltX:.6,tilt:-.4,scroll:.0015,place:(W,H)=>[Math.min(W*(W<700?.2:.12),H*.36),W*(W<700?.78:.74),H*.5]});
+makeObj($("ambient"),{p:1,q:0,seg:96,sides:4,r:.3,flat:1,twist:.75,phase:1.2,speed:.00008,tiltX:1.0,tilt:.35,scroll:.0011,gate:()=>window.scrollY>window.innerHeight*.35,place:(W,H)=>W<700?[W*.52,W*.72,H*.55]:[Math.min(W*.3,H*.42),W*.74,H*.52]});
+window.addEventListener("resize",fitName);
+
+// ---------- start ----------
+try{history.scrollRestoration="manual";}catch(e){}
+renderStatic(); render(); fitName();
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitName);
+window.scrollTo(0,0); markNav(); armReveals();
+// panels rise into place the first time they scroll into view; the pointer drags a soft light across whichever card it is on
+if(!reduced&&"IntersectionObserver" in window){
+  const cio=new IntersectionObserver(es=>{let k=0; es.forEach(e=>{if(e.isIntersecting){const el=e.target; el.style.transitionDelay=(k++*70)+"ms"; el.classList.add("in"); cio.unobserve(el); setTimeout(()=>{el.classList.remove("rv","in"); el.style.transitionDelay="";},1200+k*70);}});},{threshold:.06});
+  document.querySelectorAll(".panel,.strip,.controls,.ticker,.outro").forEach(el=>{if(el.getBoundingClientRect().top>window.innerHeight*.92){el.classList.add("rv"); cio.observe(el);}});
+}
+document.addEventListener("pointermove",e=>{const el=e.target.closest&&e.target.closest(".panel,.item"); if(!el) return; const r=el.getBoundingClientRect(); el.style.setProperty("--mx",(e.clientX-r.left)+"px"); el.style.setProperty("--my",(e.clientY-r.top)+"px");},{passive:true});
+})();
+</script>
+
+</body>
+</html>
