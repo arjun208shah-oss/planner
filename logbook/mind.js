@@ -143,7 +143,7 @@ function drawReview(){const ws=RVW,id=ymd(ws),w=weekStats(ws),rv=S.rv[id]&&!S.rv
   ${SAMPLE?`<button class="btn ${rv?'ghost':'primary'} wide" data-a="rv-go">${rv?'Rewrite':'Write my weekly takeaways'}</button>`:''}`);
   if(rv){const o=$('#rvOut');if(o)renderMd(o,rv.text)}}
 ACT['rv-prev']=()=>{RVW=new Date(RVW.getTime()-7*DAY);drawReview()};ACT['rv-next']=()=>{RVW=new Date(RVW.getTime()+7*DAY);drawReview()};
-function reviewPrompt(ws){const id=ymd(ws),w=weekStats(ws),keys=['plotkin','pelland','robinson','sleep15','palmer24','noetel24','garrett24','sheeran25','srpe'];
+function reviewPrompt(ws){const id=ymd(ws),w=weekStats(ws),keys=['plotkin','pelland','robinson','sleep15','palmer24','noetel24','garrett24','sheeran25','mclaren18'];
   return `Write a short weekly review for a ${C().profile.age?C().profile.age+'-year-old ':''}lifter (6-day upper/lower split, plus casual pickup basketball and flag football, and studying). Week of ${id}.
 DATA: lifts ${w.lifts}/6, working sets ${w.sets}, machines progressed: ${w.prog.join(', ')||'none'}, stalled: ${w.stl.join(', ')||'none'}; games ${w.games} (${w.gmin} min, load ${w.load}); average sleep ${w.sleep??'not logged'} h; resting HR ${w.rhr??'not logged'}; average motivation ${w.mot??'-'}, mood ${w.mood??'-'}, energy ${w.en??'-'}, stress ${w.stress??'-'} (${w.ckn} check-ins); journal entries ${w.entries}; study ${w.study} min, focus ${w.focus??'-'}; supplements fully taken ${w.supp}/7 days; soreness/pain: ${w.pain.join(', ')||'none'}; bodyweight change ${w.bw??'not logged'}.
 EVIDENCE YOU MAY CITE (as [1], [2]...; nothing else, never invent studies):
@@ -156,7 +156,15 @@ ACT['rv-go']=async b=>{if(!SAMPLE)return;if(isOff()){toast('You’re offline. Th
 
 // ---------------- research ----------------
 ACT.research=()=>{const groups={};for(const k in REFS)(groups[REFS[k].g]||(groups[REFS[k].g]=[])).push(k);
-  openSheet(shHead('Research behind the app')+`<p class="meta">Every rule, flag and note in Logbook, with the source and how strong it is. Claude’s written takeaways may cite only these.</p>`+
-    Object.entries(groups).map(([g,ks])=>`<h3>${esc(g)}</h3>${ks.map(k=>{const r=REFS[k];return `<div class="refbox"><b>${esc(r.t)}</b><p>${esc(r.f)}</p>${r.a?`<p class="meta"><b>In the app:</b> ${esc(r.a)}</p>`:''}${r.q?`<p class="meta"><b>Strength:</b> ${esc(r.q)}</p>`:''}${refLink(k)}</div>`}).join('')}`).join(''))};
+  openSheet(shHead('Research behind the app')+`<p class="meta">Every rule, flag and note in Logbook, with the source and how strong it is. Claude’s written takeaways may cite only these.</p>
+  <details class="card crit"><summary><b>How studies are chosen</b></summary><p class="meta">The same bar systematic reviews use to include a study:</p><ul class="brs">
+  <li>Published in a peer-reviewed journal. No preprints, blogs or conference abstracts.</li>
+  <li>Healthy adult humans.</li>
+  <li>Training studies: randomized, or each person trains both conditions (one limb each); at least 6 weeks; muscle measured directly (MRI or ultrasound) or strength tested.</li>
+  <li>Short-term studies: a controlled comparison, such as randomized order or a control group.</li>
+  <li>Measurement studies: checked against an accepted reference, like a tested 1RM or measured body fat.</li>
+  <li>Reviews: systematic reviews and meta-analyses only, not opinion-style reviews.</li></ul>
+  <p class="meta">Official guidelines (AHA/ACC, KDIGO, AASM) and FDA notices are labeled separately: they aren’t studies, but they are what doctors follow.</p><p class="meta"><b>Eligible isn’t the same as certain.</b> Passing this bar only gets a study in. How much to trust a tip depends on how many studies agree, how big and well run they were, and how close they are to you, the way GRADE rates evidence. That’s why one small trial is labeled low to moderate certainty, not proven.</p></details>`+
+    Object.entries(groups).map(([g,ks])=>`<h3>${esc(g)}</h3>${ks.map(k=>{const r=REFS[k];return `<div class="refbox"><b>${esc(r.t)}</b>${refQual(k)}<p>${esc(r.f)}</p>${r.a?`<p class="meta"><b>In the app:</b> ${esc(r.a)}</p>`:''}${r.q?`<p class="meta"><b>Strength:</b> ${esc(r.q)}</p>`:''}${refLink(k)}</div>`}).join('')}`).join(''))};
 
 boot();

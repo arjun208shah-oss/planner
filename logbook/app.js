@@ -226,7 +226,10 @@ const refLink=k=>{const r=REFS[k];if(!r)return '';return r.u?`<a class="ref" hre
 const gearBtn=`<button class="ib" data-a="tab" data-t="settings" aria-label="Settings">${ICON.gear}</button>`;
 const pageHead=t=>`<div class="ph"><h1>${t}</h1>${gearBtn}</div>`;
 const srcBtn=k=>REFS[k]?`<button class="src" data-a="ref" data-k="${k}">Source: ${esc(REFS[k].c.split(' \u00b7 ')[0])} \u203a</button>`:'';
-const refBox=k=>{const r=REFS[k];return r?`<div class="refbox"><b>${esc(r.t)}</b><p>${esc(r.f)}</p>${refLink(k)}</div>`:''};
+// Every study cited passes the inclusion bar systematic reviews use (see the Research sheet); guidelines and notes are labeled as such.
+const KIND={meta:'Meets study criteria',trial:'Meets study criteria',acute:'Meets study criteria',valid:'Meets study criteria',guide:'Official guideline, not a study',reg:'Regulator notice, not a study',ref:'Reference data, not a study',note:'Not a study'};
+const refQual=k=>{const r=REFS[k];if(!r||!r.d)return '';const ok=['meta','trial','acute','valid'].includes(r.k);return `<p class="rq"><span class="rqk${ok?' ok':''}">${esc(KIND[r.k]||'')}</span> ${esc(r.d)}</p>`};
+const refBox=k=>{const r=REFS[k];return r?`<div class="refbox"><b>${esc(r.t)}</b>${refQual(k)}<p>${esc(r.f)}</p>${refLink(k)}</div>`:''};
 
 function render(){ROs.forEach(r=>r.disconnect());ROs=[];after=[];
   const V={train:vTrain,progress:vProgress,health:vHealth,mind:()=>{TAB='health';HT='mind';return vHealth()},history:vHistory,settings:vSettings};let html='';
@@ -484,7 +487,7 @@ function vProgress(){const tabs=seg('pt',PT,[['sets','Weekly sets'],['lifts','Li
   ${guideCard(P.ex)}
   ${hist.length?`<div class="card"><h2>Recent sessions</h2>${hist.map(s=>{const e=s.ex.find(x=>x.id===P.ex);const m=M(e.m);return `<div class="li col0"><div class="row"><b class="grow">${esc(fD(s.start))}</b><span class="meta">${esc(m?mLabel(m):'')}</span></div><div class="meta">${esc(setsTxt(e))}</div></div>`}).join('')}</div>`:''}`}
 // ---------- Exercise guide (Lifts page) ----------
-const CONF={strong:['Strong','Direct studies on this exercise'],some:['Some','Related studies, not this exact exercise'],theory:['Theory','From anatomy; no direct studies yet']};
+const CONF={strong:['Tested directly','Trials on this exact exercise, but mostly one or two small studies, so low to moderate certainty'],some:['Related studies','Studies on similar exercises or muscles, so low certainty'],theory:['Theory','From anatomy and mechanics with no direct trials, so very low certainty']};
 const PROF={stretch:'Descending (heaviest at the stretch)',mid:'Bell (heaviest mid-rep)',squeeze:'Ascending (heaviest at the squeeze)',even:'Flat (about even)'};
 const TDEF={'Descending':'hardest at the stretch','Ascending':'hardest at the squeeze','Bell':'hardest mid-rep','Flat':'about even the whole rep','Flat or descending':'even, or hardest at the stretch','Any':'studies found no clear winner'};
 function gdFit(m,want){if(!m.prof)return '';if(want==='any')return 'Fine for this exercise';

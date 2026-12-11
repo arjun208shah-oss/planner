@@ -322,3 +322,7 @@ button.wd{padding:2px 0 4px;border-radius:12px}
 .gd .row.wrap{gap:6px 12px;margin-top:6px}
 .brs{margin:4px 0 12px;padding-left:20px;color:var(--mut);line-height:1.6}.brs li{margin:2px 0}
 .ptype{color:var(--acc)}
+.rq{margin:4px 0 6px;font-size:13px;color:var(--mut);line-height:1.45}
+.rqk{display:inline-block;font:600 11px/1 var(--f);padding:4px 7px;border-radius:99px;background:var(--c2);color:var(--mut);margin-right:4px;vertical-align:1px}
+.rqk.ok{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}
+.crit summary{cursor:pointer;min-height:40px;display:flex;align-items:center}

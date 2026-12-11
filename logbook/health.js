@@ -79,7 +79,7 @@ function vCardio(){const l=items('sp').sort((a,b)=>a.date<b.date?1:-1),ws=weekSt
   const cw=weeks[7],mx=Math.max(1,...weeks.map(w=>w.load||w.min));
   return `<button class="btn primary wide" data-a="sport-new">${ICON.plus} Log a game or cardio</button>
   <div class="stats"><div><div class="v">${cw.n}</div><div class="lbl">Sessions this week</div></div><div><div class="v">${cw.min}</div><div class="lbl">Minutes</div></div><div><div class="v">${Math.round(cw.kcal)||'–'}</div><div class="lbl">Est. kcal</div></div></div>
-  <div class="card"><h2>Weekly training load</h2><p class="meta">Effort × minutes for each session, summed by week.</p><div class="bars">${weeks.map(w=>`<div class="bar"><span>${esc(fS(w.t))}</span><div class="track"><i style="width:${(w.load||0)/mx*100}%"></i></div><b>${w.load||'–'}<small> · ${w.n}</small></b></div>`).join('')}</div><p class="meta">Number after the dot = sessions.</p>${srcBtn('srpe')}</div>
+  <div class="card"><h2>Weekly training load</h2><p class="meta">Effort × minutes for each session, summed by week.</p><div class="bars">${weeks.map(w=>`<div class="bar"><span>${esc(fS(w.t))}</span><div class="track"><i style="width:${(w.load||0)/mx*100}%"></i></div><b>${w.load||'–'}<small> · ${w.n}</small></b></div>`).join('')}</div><p class="meta">Number after the dot = sessions.</p>${srcBtn('mclaren18')}</div>
   ${l.length?`<div class="card"><h2>Recent</h2>${l.slice(0,10).map(x=>`<button class="li tl" data-a="sport-edit" data-id="${esc(x.id)}"><span class="grow"><b>${esc(sportName(x))}</b><small class="meta"> · ${esc(fYd(x.date))}</small><br><small class="meta">${x.min} min${x.rpe?' · effort '+x.rpe:''}${x.kcal?' · ~'+Math.round(x.kcal)+' kcal':''}${x.hrAvg?' · avg HR '+x.hrAvg:''}</small></span>${ICON.chev}</button>`).join('')}</div>`:''}
   <p class="meta">Calories are rough estimates from published activity values. ${srcBtn('compendium')}</p>`}
 
@@ -209,7 +209,7 @@ ACT['lab-save']=()=>{const L=LDRAFT;L.date=validDate(L.date)||today();L.markers=
 ACT['lab-del']=b=>{const id=b.dataset.id;ask('Delete this report?','Its values and takeaways will be removed.','Delete',()=>{removeItem('lab',id);LSEL=null;render()})};
 function takePrompt(L){const p=C().profile,sup=C().supps.map(s=>s.n+(s.d?' ('+s.d+')':'')).join(', ')||'none listed',pre=preDraw(L.date);
   const g28=items('sp').filter(x=>pY(x.date).getTime()>now()-28*DAY).length,labs=items('lab').filter(l=>l.date<L.date).sort((a,b)=>a.date<b.date?1:-1).slice(0,3);
-  const keys=['pett08','creat25','longo23','kdigo24','jaha23','skulas11','fda19'];
+  const keys=['muscleenz','creat25','desouza19','kdigo24','jaha23','skulas11','fda19'];
   const mline=m=>`${m.n}: ${fw(m.v)} ${m.u||''} (range ${rangeTxt(m)})${flagOf(m)?' ['+(flagOf(m)==='H'?'HIGH':'LOW')+']':''}`;
   return `You are helping someone understand their blood test. Be accurate, calm and plain-spoken. You are not their doctor and must not diagnose.
 
