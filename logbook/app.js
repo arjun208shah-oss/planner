@@ -37,6 +37,7 @@ let TAB='train',HT='mind',PT='sets',W=null,WM='draft',ROOT=null,SYNC='start',DL=
 const ACT={},CHG={},INP={};
 let after=[],ROs=[];
 
+let MERGED=0;
 function migrate(c){const d=defaults();if(!c||typeof c!=='object')return d;
   c.settings=Object.assign({},d.settings,c.settings||{});c.profile=Object.assign({},d.profile,c.profile||{});
   if(!Array.isArray(c.gyms)||!c.gyms.length)c.gyms=d.gyms;if(!c.gyms.some(g=>g.id===c.gym))c.gym=c.gyms[0].id;
@@ -45,6 +46,10 @@ function migrate(c){const d=defaults();if(!c||typeof c!=='object')return d;
   for(const id in c.ex){const e=c.ex[id];e.mach=(e.mach||[]).filter(m=>c.mach[m]);
     if(!e.mach.length){const mid='m_'+rid();c.mach[mid]={id:mid,ex:id,name:'',gym:c.gym,unit:'lbs',step:5,add:[],notes:''};e.mach.push(mid)}}
   for(const k in c.mach){const m=c.mach[k];if(m&&m.name==='Main')m.name=''}
+  // One-time fix: machines left under the default "Main gym" after a separate college gym was added move to the college gym.
+  const col=c.gyms.find(g=>/college/i.test(g.name)),old=c.gyms.find(g=>g.id==='g1'&&g.name==='Main gym');
+  if(col&&old&&col.id!==old.id){let n=0;for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===old.id){m.gym=col.id;n++}}
+    c.gyms=c.gyms.filter(g=>g.id!==old.id);if(c.gym===old.id)c.gym=col.id;c.updatedAt=Date.now();MERGED=n}
   return c}
 function loadLocal(){try{const raw=localStorage.getItem(LS);if(!raw)return;const d=JSON.parse(raw);S.config=migrate(d.config);
   for(const k in COLS)if(!NOLOCAL[k])S[k]=d[k]&&typeof d[k]==='object'?d[k]:{};S.draft=d.draft||null;S.draftAt=d.draftAt||0}catch(e){}}
@@ -106,7 +111,7 @@ async function initDb(){const cl=window.claude;if(!cl||typeof cl.use!=='function
   const fail=e=>{dbErr(e)};
   let rc=false;
   cfg.onSnapshot(snap=>{const r=snap.exists?snap.data():null;
-    if(r&&(r.updatedAt||0)>(S.config.updatedAt||0)){S.config=migrate(clone(r));saveLocal();refresh()}
+    if(r&&(r.updatedAt||0)>(S.config.updatedAt||0)){S.config=migrate(clone(r));saveLocal();if(MERGED){mark('cfg');put(cfg,clone(S.config),'cfg');toast(`Moved ${MERGED} machines to ${gymName(S.config.gym)}`);MERGED=0}refresh()}
     if(!snap.metadata.fromCache){if(!rc){rc=true;if((S.config.updatedAt||0)>((r&&r.updatedAt)||0))put(cfg,clone(S.config),'cfg')}ok('cfg')}},fail);
   for(const k in COLS){let rec=false;
     ROOT[k].onSnapshot(qs=>{let ch=false;const remote={};
@@ -539,4 +544,4 @@ document.addEventListener('change',ev=>{const t=ev.target,k=t.dataset&&t.dataset
 document.addEventListener('input',ev=>{const t=ev.target,k=t.dataset&&t.dataset.in;if(k&&INP[k])INP[k](t,ev)});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#sw').hidden)closeSheet()});
 addEventListener('pagehide',writeLocal);document.addEventListener('visibilitychange',()=>{if(document.hidden)writeLocal()});
-function boot(){loadLocal();render();initDb()}
+function boot(){loadLocal();if(MERGED){writeLocal();mark('cfg');toast(`Moved ${MERGED} machines to ${gymName(C().gym)}`);MERGED=0}render();initDb()}

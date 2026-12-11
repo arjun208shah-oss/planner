@@ -143,12 +143,13 @@ function drawReview(){const ws=RVW,id=ymd(ws),w=weekStats(ws),rv=S.rv[id]&&!S.rv
   ${SAMPLE?`<button class="btn ${rv?'ghost':'primary'} wide" data-a="rv-go">${rv?'Rewrite':'Write my weekly takeaways'}</button>`:''}`);
   if(rv){const o=$('#rvOut');if(o)renderMd(o,rv.text)}}
 ACT['rv-prev']=()=>{RVW=new Date(RVW.getTime()-7*DAY);drawReview()};ACT['rv-next']=()=>{RVW=new Date(RVW.getTime()+7*DAY);drawReview()};
-ACT['rv-go']=async b=>{if(!SAMPLE)return;if(isOff()){toast('You’re offline. This needs a connection, so try again when you’re back online.');return}const ws=RVW,id=ymd(ws),w=weekStats(ws),keys=['plotkin','pelland','robinson','sleep15','palmer24','noetel24','garrett24','sheeran25','srpe'];
-  const prompt=`Write a short weekly review for a ${C().profile.age?C().profile.age+'-year-old ':''}lifter (6-day upper/lower split, plus casual pickup basketball and flag football, and studying). Week of ${id}.
+function reviewPrompt(ws){const id=ymd(ws),w=weekStats(ws),keys=['plotkin','pelland','robinson','sleep15','palmer24','noetel24','garrett24','sheeran25','srpe'];
+  return `Write a short weekly review for a ${C().profile.age?C().profile.age+'-year-old ':''}lifter (6-day upper/lower split, plus casual pickup basketball and flag football, and studying). Week of ${id}.
 DATA: lifts ${w.lifts}/6, working sets ${w.sets}, machines progressed: ${w.prog.join(', ')||'none'}, stalled: ${w.stl.join(', ')||'none'}; games ${w.games} (${w.gmin} min, load ${w.load}); average sleep ${w.sleep??'not logged'} h; resting HR ${w.rhr??'not logged'}; average motivation ${w.mot??'-'}, mood ${w.mood??'-'}, energy ${w.en??'-'}, stress ${w.stress??'-'} (${w.ckn} check-ins); journal entries ${w.entries}; study ${w.study} min, focus ${w.focus??'-'}; supplements fully taken ${w.supp}/7 days; soreness/pain: ${w.pain.join(', ')||'none'}; bodyweight change ${w.bw??'not logged'}.
 EVIDENCE YOU MAY CITE (as [1], [2]...; nothing else, never invent studies):
 ${keys.map((k,i)=>`[${i+1}] ${REFS[k].c}: ${REFS[k].f}`).join('\n')}
-WRITE sections starting with "## ": ## Wins, ## Watch, ## Next week’s focus (1–3 concrete actions). "- " bullets, under 220 words, no fluff. Say when data is missing rather than guessing.`;
+WRITE sections starting with "## ": ## Wins, ## Watch, ## Next week’s focus (1–3 concrete actions). "- " bullets, under 220 words, no fluff. Say when data is missing rather than guessing.`;}
+ACT['rv-go']=async b=>{if(!SAMPLE)return;if(isOff()){toast('You’re offline. This needs a connection, so try again when you’re back online.');return}const ws=RVW,id=ymd(ws),prompt=reviewPrompt(ws);
   const o=$('#rvOut');o.textContent='Thinking…';b.disabled=true;RCTL=new AbortController();
   try{const {text}=await SAMPLE(prompt,{signal:RCTL.signal,cache:false,onText:({text})=>{const x=$('#rvOut');if(x)renderMd(x,text)}});upsert('rv',{id,text,at:now()});drawReview()}
   catch(e){const x=$('#rvOut');if(x)x.textContent=e&&e.code==='cancelled'?'Stopped.':errText(e);b.disabled=false}};

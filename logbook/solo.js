@@ -8,7 +8,7 @@ document.documentElement.classList.add('solo');
 mark=function(){};flush=function(){};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 const SOLO_LB='logbook.lastBackup';
-const soloLastBackup=()=>{try{return +localStorage.getItem(SOLO_LB)||0}catch(e){return 0}};
+let soloLastBackup=()=>{try{return +localStorage.getItem(SOLO_LB)||0}catch(e){return 0}};
 function soloMarkBackup(){try{localStorage.setItem(SOLO_LB,String(now()))}catch(e){}}
 const soloAgo=t=>{const d=Math.floor((now()-t)/864e5);return d<1?'today':d===1?'yesterday':d+' days ago'};
 syncText=function(){const lb=soloLastBackup();
