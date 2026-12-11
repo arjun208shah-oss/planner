@@ -43,14 +43,23 @@ function migrate(c){const d=defaults();if(!c||typeof c!=='object')return d;
   if(!Array.isArray(c.gyms)||!c.gyms.length)c.gyms=d.gyms;if(!c.gyms.some(g=>g.id===c.gym))c.gym=c.gyms[0].id;
   c.days=c.days||d.days;c.days.upper=c.days.upper||[];c.days.lower=c.days.lower||[];c.ex=c.ex||d.ex;c.mach=c.mach||d.mach;
   if(!Array.isArray(c.supps))c.supps=d.supps;
-  for(const id in c.ex){const e=c.ex[id];e.mach=(e.mach||[]).filter(m=>c.mach[m]);
-    if(!e.mach.length){const mid='m_'+rid();c.mach[mid]={id:mid,ex:id,name:'',gym:c.gym,unit:'lbs',step:5,add:[],notes:''};e.mach.push(mid)}}
+  for(const id in c.ex){const e=c.ex[id];e.mach=(e.mach||[]).filter(m=>c.mach[m])}
   for(const k in c.mach){const m=c.mach[k];if(m&&m.name==='Main')m.name=''}
   // One-time fix: machines left under the default "Main gym" after a separate college gym was added move to the college gym.
   const col=c.gyms.find(g=>/college/i.test(g.name)),old=c.gyms.find(g=>g.id==='g1'&&g.name==='Main gym');
   if(col&&old&&col.id!==old.id){let n=0;for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===old.id){m.gym=col.id;n++}}
     c.gyms=c.gyms.filter(g=>g.id!==old.id);if(c.gym===old.id)c.gym=col.id;c.updatedAt=Date.now();MERGED=n}
+  ensureGym(c,c.gym);
   return c}
+// Each gym keeps its own machine for every exercise, so weights from one gym never set targets at another.
+// Bodyweight exercises keep one shared history: added weight on a pull-up means the same thing anywhere.
+// Ids are built from the exercise and gym, so every device and every reload makes the same machine.
+function ensureGym(c,gid){let n=0;
+  for(const id in c.ex){const e=c.ex[id],live=(e.mach||[]).map(m=>c.mach[m]).filter(m=>m&&!m.gone);
+    if(live.some(m=>m.gym===gid)||(e.bw&&live.length))continue;
+    let mid='m_'+id+'_'+gid,k=2;while(c.mach[mid])mid='m_'+id+'_'+gid+'_'+(k++);
+    c.mach[mid]={id:mid,ex:id,name:'',gym:gid,unit:'lbs',step:5,add:[],notes:''};e.mach=(e.mach||[]).concat(mid);n++}
+  return n}
 function loadLocal(){try{const raw=localStorage.getItem(LS);if(!raw)return;const d=JSON.parse(raw);S.config=migrate(d.config);
   for(const k in COLS)if(!NOLOCAL[k])S[k]=d[k]&&typeof d[k]==='object'?d[k]:{};S.draft=d.draft||null;S.draftAt=d.draftAt||0}catch(e){}}
 function writeLocal(){try{const o={config:S.config,draft:S.draft,draftAt:S.draftAt};for(const k in COLS)if(!NOLOCAL[k])o[k]=S[k];localStorage.setItem(LS,JSON.stringify(o))}catch(e){}}
@@ -147,6 +156,7 @@ const e1=(w,r)=>!(r>0)||w==null?null:(r===1?w:w*(1+r/30));
 const loadOf=(e,s,w)=>e.bwx&&s&&s.bw?s.bw+w:w;
 const gymName=id=>(C().gyms.find(g=>g.id===id)||{}).name||'Gym';
 const mLabel=m=>!m?'Machine':(m.name||gymName(m.gym));
+const hereFirst=(a,b)=>(a.gym===C().gym?0:1)-(b.gym===C().gym?0:1);
 const sessions=()=>items('sessions').filter(s=>s.end).sort((a,b)=>b.start-a.start);
 const bwList=()=>items('bw').sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.updatedAt||0)-(a.updatedAt||0));
 function latestBw(){const l=bwList();return l.length?l[0].lbs:(num(C().profile.bw0)||null)}
@@ -256,6 +266,18 @@ function suppRow(){const sp=C().supps;if(!sp.length)return '';const r=S.sx[today
 ACT.supp=b=>{const s=C().supps[+b.dataset.i];if(!s)return;const d=today(),r=clone(S.sx[d])||{id:d,date:d,taken:{}};if(r.deleted)r.taken={};r.taken=r.taken||{};r.taken[s.n]=!r.taken[s.n];delete r.deleted;upsert('sx',r);render()};
 function targetTxt(sg,m){if(!sg||sg.kind==='new')return '<span class="tgt new">New</span>';const u=unitOf(m)==='pin'?'pin ':'';
   return {up:`<span class="tgt up">↑ ${u}${fw(sg.w)}</span>`,down:`<span class="tgt">↓ ${u}${fw(sg.w)}</span>`}[sg.kind]||`<span class="tgt">${u}${fw(sg.w)}</span>`}
+// Locker number and code: stay on this device (never synced, backed up or sent to Claude) and clear each new day.
+const LK='logbook.locker';
+// On by default for a gym named College; the Profile switch overrides it for any gym.
+const gymLk=g=>!!g&&(typeof g.lockers==='boolean'?g.lockers:/college/i.test(g.name||''));
+const hasLockers=()=>gymLk(C().gyms.find(g=>g.id===C().gym));
+function lockerGet(){try{const o=JSON.parse(localStorage.getItem(LK)||'null');if(o&&o.d===today()&&o.g===C().gym)return o}catch(e){}return {d:today(),g:C().gym,no:'',code:''}}
+function lockerSet(o){try{if(!o.no&&!o.code)localStorage.removeItem(LK);else localStorage.setItem(LK,JSON.stringify(o))}catch(e){}}
+const lkIn=(f,v,l)=>`<label class="fl">${l}<input class="in" data-in="lk" data-f="${f}" value="${esc(v)}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>`;
+function lockerCard(){if(!hasLockers())return '';const o=lockerGet();
+  return `<div class="card lk"><div class="qh"><b>Locker</b><span class="meta">Optional · clears tomorrow</span></div><div class="g2">${lkIn('no',o.no,'Number')}${lkIn('code',o.code,'Code')}</div></div>`}
+INP.lk=t=>{const o=lockerGet();o[t.dataset.f]=t.value.trim().slice(0,40);lockerSet(o)};
+function lockerPill(){if(!hasLockers())return '';const o=lockerGet();if(!o.no&&!o.code)return '';return `<span class="lkp">Locker ${esc(o.no||'?')}${o.code?' · '+esc(o.code):''}</span>`}
 let SEL=null;
 function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=S.sk[SEL]&&!S.sk[SEL].deleted,plan=PLAN[dw];
   const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);const p=PLAN[x.getDay()];return p==='rest'?'rest day':TN(p)};
@@ -265,20 +287,20 @@ function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),d
   const wkLabel=ymd(weekStart(t))===ymd(mon)?'This week':`${MON[mon.getMonth()]} ${mon.getDate()} – ${(()=>{const e=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);return MON[e.getMonth()]+' '+e.getDate()})()}`;
   const when=isT?DOWL[dw]:`${DOWL[dw]}, ${MON[sd.getMonth()]} ${sd.getDate()}`+(past?' · past':' · coming up');
   const list=(tp)=>`<div class="card list"><div class="lh2"><span>${C().days[tp].length} exercises</span><span>Target</span></div>${C().days[tp].map(id=>{const e=X(id);if(!e)return '';const m=pickMachine(id),sg=m?suggest(id,m,past?pY(SEL).getTime()+12*3600e3:Infinity):{kind:'new'},st=!past&&m&&stall(id,m);return `<div class="li"><span class="grow">${esc(e.name)}${st?' <span class="stl">stalled</span>':''}</span>${targetTxt(sg,M(m))}</div>`}).join('')}</div>`;
-  let main='';
+  let main='',lkd=0;
   if(isT&&S.draft){const n=S.draft.ex.filter(e=>!e.skip&&e.sets.some(s=>isDone(e,s))).length;
-    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button>`}
+    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button>${lockerCard()}`;lkd=1}
   else if(dayS.length){const s=dayS[0];main=`<div class="lbl">${when}</div><h1>${isT?'Done for today':TN(s.type)+' done'}</h1><p class="meta">${TN(s.type)} · ${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} sets.${isT?' Nice work.':''}</p><button class="btn wide" data-a="hs" data-id="${esc(s.id)}">View workout</button>${isT?`<p class="meta">Tomorrow: ${nextOf(SEL)}.</p>`:''}`}
   else if(sk){main=`<div class="lbl">${when}</div><h1>Skipped</h1><p class="meta">${isT?'No problem. Tomorrow: '+nextOf(SEL)+'.':'This day is marked as skipped.'}</p><button class="btn" data-a="unskip-day" data-d="${SEL}">Undo skip</button>`}
   else if(plan==='rest'){main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">Recovery is part of the plan.${isT?' Upper is tomorrow.':''}</p>${past?'':`<div class="links"><button class="lnk" data-a="start" data-t="upper">Train Upper ${isT?'anyway':'now'}</button><button class="lnk" data-a="start" data-t="lower">Train Lower ${isT?'anyway':'now'}</button></div>`}`}
   else{const other=plan==='upper'?'lower':'upper';
-    if(isT)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><button class="btn primary big" data-a="start" data-t="${plan}">Start ${TN(plan)}</button>${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip today</button><button class="lnk" data-a="start" data-t="${other}">Do ${TN(other)} instead</button></div>`;
+    if(isT){main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><button class="btn primary big" data-a="start" data-t="${plan}">Start ${TN(plan)}</button>${lockerCard()}${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip today</button><button class="lnk" data-a="start" data-t="${other}">Do ${TN(other)} instead</button></div>`;lkd=1}
     else if(past)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><p class="meta">Nothing logged for this day.</p><button class="btn primary big" data-a="log-past" data-d="${SEL}" data-t="${plan}">Log this workout<small>Fill in what you did that day</small></button>${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Mark as skipped</button><button class="lnk" data-a="log-past" data-d="${SEL}" data-t="${other}">Log ${TN(other)} instead</button></div>`;
     else main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1>${list(plan)}<div class="links"><button class="lnk" data-a="start" data-t="${plan}">Start it now</button><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip this day</button></div><p class="meta">Targets update after each workout you log.</p>`}
   const rv=(dw===0||dw===1)&&isT?`<button class="qrow tl" data-a="review"><div class="qh"><b>Weekly review</b><span class="meta">Your ${dw===0?'week':'last week'} at a glance ${ICON.chev}</span></div></button>`:'';
   return `<div class="ph sm"><span class="wordmark">Logbook</span><button class="net" data-a="net" hidden></button>${gearBtn}</div>${moveBanner()}${setupDone()?'':`<button class="banner" data-a="setup"><span class="grow"><b>Finish setup</b><br><small>Age, height and weight for calorie and lab estimates</small></span>${ICON.chev}</button>`}
   <div class="wkh"><button class="ib" data-a="wk" data-d="-1" aria-label="Previous week">${ICON.back}</button><span class="grow">${wkLabel}</span>${isT?'':'<button class="lnk" data-a="day-today">Today</button>'}<button class="ib" data-a="wk" data-d="1" aria-label="Next week">${ICON.chev}</button></div>
-  <div class="week2" aria-label="Pick a day">${wk}</div>${main}
+  <div class="week2" aria-label="Pick a day">${wk}</div>${isT?atGym():''}${main}${isT&&!lkd?lockerCard():''}
   ${isT?`<div class="card quick">${suppRow()}<button class="qrow tl" data-a="sport-new"><div class="qh"><b>Log a game or cardio</b><span class="meta">Basketball, flag football ${ICON.chev}</span></div></button>${rv}</div>`:''}`}
 // Inside Claude only: point to the home-screen app and copy the backup for it in one tap.
 const APP_URL='https://arjun208shah-oss.github.io/planner/logbook/';
@@ -313,7 +335,7 @@ const before=()=>WM==='edit'?W.start:Infinity;
 function renderWo(){if(!W)return;const el=$('#wo'),edit=WM==='edit',i=Math.min(Math.max(W.cur||0,0),W.ex.length-1);W.cur=i;
   const n=W.ex.filter(x=>!x.skip&&x.sets.some(s=>isDone(x,s))).length,last=i===W.ex.length-1;
   el.innerHTML=`<div class="wo-top"><button class="ib" data-a="wo-close" aria-label="Close workout">${ICON.back}</button><div class="wo-h"><b>${edit?(W.isNew?'Log · ':'Edit · '):''}${TN(W.type)}</b><span id="woTime">${edit?esc(fS(W.start)):clock(now()-W.start)}</span></div>${edit?'<button class="btn sm primary" data-a="save-edit">Save</button>':'<button class="btn sm" data-a="finish">Finish</button>'}</div>
-  <div class="wo-prog"><button class="lnk" data-a="wo-list">Exercise ${i+1} of ${W.ex.length} ▾</button><button class="net" data-a="net" hidden></button><span class="meta">${n} logged</span></div><div class="pbar"><i style="width:${(i+1)/W.ex.length*100}%"></i></div>
+  <div class="wo-prog"><button class="lnk" data-a="wo-list">Exercise ${i+1} of ${W.ex.length} ▾</button><button class="net" data-a="net" hidden></button>${edit?'':lockerPill()}<span class="meta">${n} logged</span></div><div class="pbar"><i style="width:${(i+1)/W.ex.length*100}%"></i></div>
   <div class="wo-body" id="woBody">${exCard(W.ex[i],i)}</div>
   <div class="wo-nav"><div class="rest" id="rest" hidden><span>Rest</span><b id="restT">3:00</b><button class="btn sm" data-a="rest-add">+30s</button><button class="btn sm ghost" data-a="rest-skip">Skip</button></div>
   <div class="row"><button class="btn" data-a="wo-prev"${i===0?' disabled':''} aria-label="Previous exercise">${ICON.back}</button><button class="btn primary grow nx" data-a="wo-next">${last?(edit?'Save changes':'Finish workout'):'Next: '+esc(W.ex[i+1].name)}</button></div></div>`;
@@ -332,7 +354,7 @@ function targetLine(sg,m,e){const u=unitOf(m),WW=w=>u==='pin'?'pin '+fw(w):fw(w)
 function totTxt(e){const bw=(W&&W.bw)||latestBw(),w=num(e.sets[0]&&pick(e.sets[0],null)&&e.sets[0].w)||0;return bw?`Total load: ${fw(bw)} bodyweight + ${fw(w)} = ${fw(bw+w)} lbs`:'Log your bodyweight in Health to see total load.'}
 function exCard(e,i){const ex=X(e.id)||{name:e.name,mach:[]},m=M(e.m),u=unitOf(m);
   if(e.skip)return `<div class="exf"><h2>${esc(e.name)}</h2><p class="meta">Skipped for today.</p><button class="btn" data-a="unskip" data-i="${i}">Undo skip</button></div>`;
-  const ms=ex.mach.map(M).filter(x=>x&&(!x.gone||x.id===e.m)).sort((a,b)=>(a.gym===C().gym?0:1)-(b.gym===C().gym?0:1));
+  const ms=ex.mach.map(M).filter(x=>x&&(!x.gone||x.id===e.m)).sort(hereFirst);
   const opts=ms.map(x=>`<option value="${esc(x.id)}"${x.id===e.m?' selected':''}>${esc(mLabel(x))}${x.name&&x.gym!==C().gym?' · '+esc(gymName(x.gym)):''}</option>`).join('')+'<option value="__new">+ New machine…</option>';
   const L=e.m?lastEntry(e.id,e.m,before()):null,sg=e.m?suggest(e.id,e.m,before()):{kind:'new',min:RR(ex).min,max:RR(ex).max},st=e.m&&WM==='draft'&&stall(e.id,e.m);
   const rows=e.sets.map((s,si)=>SIDES(e).map(sd=>{const x=pick(s,sd),ph=L&&L.e.sets[si]?pick(L.e.sets[si],sd):null,att=`data-i="${i}" data-s="${si}" data-sd="${sd||''}"`,on=vis(x);
@@ -493,7 +515,7 @@ const TDEF={'Descending':'hardest at the stretch','Ascending':'hardest at the sq
 function gdFit(m,want){if(!m.prof)return '';if(want==='any')return 'Fine for this exercise';
   return m.prof==='stretch'?'Good match':m.prof==='even'||m.prof==='mid'?'OK match':'Light at the stretch: lower slowly and pause there, or try another machine'}
 function guideCard(id){const g=typeof GUIDE!=='undefined'&&GUIDE[id],ex=X(id);if(!g||!ex)return '';const cf=CONF[g.conf]||CONF.theory;
-  const ms=ex.mach.map(M).filter(m=>m&&!m.gone&&!ex.bw);
+  const ms=ex.mach.map(M).filter(m=>m&&!m.gone&&!ex.bw).sort(hereFirst);
   return `<details class="card gd"${P.gd?' open':''}><summary><span class="grow"><b>Best profile: <span class="ptype">${esc(g.type||'Any')}</span></b><br><small class="meta">${esc(g.best)}</small></span><span class="cf cf-${g.conf}">${cf[0]}</span></summary>
   <div class="gl"><b>Profile</b><p><strong>${esc(g.type||'Any')}</strong> · ${esc(TDEF[g.type]||'')}. ${esc(g.prof)}</p></div><div class="gl"><b>Angle</b><p>${esc(g.angle)}</p></div><div class="gl"><b>Spot it</b><p>${esc(g.spot)}</p></div>
   ${ms.length?`<div class="gml"><b>Your machines</b>${ms.map(m=>`<div class="li"><span class="grow">${esc(mLabel(m))}<br><small class="meta">${m.prof?esc(PROF[m.prof])+' · '+esc(gdFit(m,g.want)):'Not tested yet'}</small></span><button class="btn sm" data-a="gd-test" data-m="${esc(m.id)}">${m.prof?'Retest':'Test'}</button></div>`).join('')}</div>`:''}
@@ -559,7 +581,7 @@ function vSettings(){const c=C(),st=c.settings,p=c.profile,h=c.heightIn,dl=(day,
   <div class="card"><h2>Training rules</h2><div class="g2"><label class="fl">Rep range min<input class="in" data-c="rule" data-k="repMin" inputmode="numeric" value="${st.repMin}"></label><label class="fl">Rep range max<input class="in" data-c="rule" data-k="repMax" inputmode="numeric" value="${st.repMax}"></label>
   <label class="fl">RPE limit for adding weight<select class="in" data-c="rule" data-k="rpeMax">${[7,7.5,8,8.5,9,9.5,10].map(v=>`<option${v===st.rpeMax?' selected':''}>${v}</option>`).join('')}</select></label><label class="fl">Default working sets<input class="in" data-c="rule" data-k="sets" inputmode="numeric" value="${st.sets}"></label>
   <label class="fl">Rest timer (seconds)<input class="in" data-c="rule" data-k="rest" inputmode="numeric" value="${st.rest}"></label></div></div>
-  <div class="card"><h2>Gym</h2><label class="fl">Current gym<select class="in" data-c="gym">${c.gyms.map(g=>`<option value="${esc(g.id)}"${g.id===c.gym?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label><div class="row"><button class="btn sm" data-a="gym-ren">Rename</button><button class="btn sm" data-a="gym-add">${ICON.plus} Add gym</button></div>${gymMoves()}</div>
+  <div class="card"><h2>Gym</h2><label class="fl">Current gym<select class="in" data-c="gym">${c.gyms.map(g=>`<option value="${esc(g.id)}"${g.id===c.gym?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label><label class="tg"><input type="checkbox" data-c="gym-lk"${gymLk(c.gyms.find(g=>g.id===c.gym))?' checked':''}><span>Locker number and code on Train</span></label><div class="row"><button class="btn sm" data-a="gym-ren">Rename</button><button class="btn sm" data-a="gym-add">${ICON.plus} Add gym</button></div>${gymMoves()}</div>
   <div class="card"><h2>Supplements</h2>${c.supps.map((s,i)=>`<div class="li"><input class="in" data-c="supp" data-i="${i}" data-k="n" value="${esc(s.n)}" aria-label="Name"><input class="in sm" data-c="supp" data-i="${i}" data-k="d" value="${esc(s.d)}" placeholder="Dose, e.g. 5 g" aria-label="Dose"><button class="ib" data-a="supp-rm" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`).join('')}<button class="btn sm" data-a="supp-add">${ICON.plus} Add supplement</button><p class="meta">Doses help the bloodwork notes, e.g. EPA+DHA per day for fish oil.</p></div>
   <div class="card"><h2>Exercises</h2>${dl('upper','Upper')}${dl('lower','Lower')}</div>
   <div class="card"><h2>Research</h2><p class="meta">Every rule and note in the app, with its source.</p><button class="btn sm" data-a="research">Open research</button></div>
@@ -567,21 +589,38 @@ function vSettings(){const c=C(),st=c.settings,p=c.profile,h=c.heightIn,dl=(day,
 CHG.prof=t=>{const k=t.dataset.k;C().profile[k]=k==='sex'?t.value:num(t.value);saveConfig()};
 CHG.hgt=t=>{const ft=num($('input[data-k="ft"]').value),inch=num($('input[data-k="in"]').value);C().heightIn=ft!=null?ft*12+(inch||0):null;saveConfig()};
 CHG.rule=t=>{const v=num(t.value);if(v==null)return;C().settings[t.dataset.k]=v;saveConfig();toast('Saved')};
-CHG.gym=t=>{C().gym=t.value;saveConfig();toast('Gym switched')};
+CHG.gym=t=>switchGym(t.value);
+CHG['gym-lk']=t=>{const g=C().gyms.find(g=>g.id===C().gym);if(!g)return;g.lockers=t.checked;saveConfig();toast(t.checked?'Locker fields on the Train page':'Locker fields hidden')};
 CHG.supp=t=>{const s=C().supps[+t.dataset.i];if(s){s[t.dataset.k]=t.value.trim();saveConfig()}};
 ACT['supp-add']=()=>{C().supps.push({n:'New supplement',d:''});saveConfig();render()};
 ACT['supp-rm']=b=>{C().supps.splice(+b.dataset.i,1);saveConfig();render()};
-ACT['gym-add']=()=>{openSheet(shHead('Add a gym')+`<p class="meta">For a second place you train. Your machines stay with ${esc(gymName(C().gym))}. Same gym, new name? Use Rename instead so your machines follow.</p><label class="fl">Name<input class="in" id="gName" placeholder="e.g. Campus gym"></label><button class="btn primary wide" data-a="gym-add-save">Add and switch to it</button>`)};
-ACT['gym-add-save']=()=>{const n=$('#gName').value.trim();if(!n)return;const id='g_'+rid();C().gyms.push({id,name:n});C().gym=id;saveConfig();closeSheet();render()};
+ACT['gym-add']=()=>{openSheet(shHead('Add a gym')+`<p class="meta">For another place you train. Every exercise gets its own machine there, so its weights are tracked separately. ${esc(gymName(C().gym))} keeps its machines and history. Same gym, new name? Use Rename instead.</p><label class="fl">Name<input class="in" id="gName" placeholder="e.g. Home gym"></label><label class="tg"><input type="checkbox" id="gLk"><span>I use a locker there</span></label><button class="btn primary wide" data-a="gym-add-save">Add and switch to it</button>`)};
+ACT['gym-add-save']=()=>{const n=$('#gName').value.trim();if(!n)return;const id='g_'+rid();C().gyms.push({id,name:n,lockers:$('#gLk').checked});closeSheet();switchGym(id)};
+// Switching gyms points every exercise at that gym's machine, including today's unfinished workout.
+function switchGym(id){const c=C();if(!c.gyms.some(g=>g.id===id))return;c.gym=id;const n=ensureGym(c,id);saveConfig();const d=repointDraft();render();
+  toast(`Now at ${gymName(id)}${n?` · ${n} exercise${n>1?'s':''} start${n>1?'':'s'} fresh here`:''}${d?' · workout updated':''}`)}
+function repointDraft(){const d=S.draft;if(!d)return 0;let n=0;d.gym=C().gym;
+  for(const e of d.ex){if(e.sets.some(x=>isDone(e,x)))continue;const m=pickMachine(e.id);if(m&&m!==e.m){e.m=m;prefill(e);n++}}
+  saveDraft(true);return n}
+function atGym(){const c=C();if(c.gyms.length<2)return '';return `<button class="atg" data-a="gym-pick">At <b>${esc(gymName(c.gym))}</b><span>Switch</span></button>`}
+ACT['gym-pick']=()=>openSheet(shHead('Which gym?')+`<p class="meta">Each gym keeps its own machines and weights. Switching updates today’s targets.</p><div class="col">${C().gyms.map(g=>`<button class="btn${g.id===C().gym?' primary':''}" data-a="gym-go" data-id="${esc(g.id)}">${esc(g.name)}${g.id===C().gym?' · here now':''}</button>`).join('')}</div>`);
+ACT['gym-go']=b=>{const id=b.dataset.id;closeSheet();if(id!==C().gym)switchGym(id)};
 ACT['gym-ren']=()=>{openSheet(shHead('Rename gym')+`<label class="fl">Name<input class="in" id="gName" value="${esc(gymName(C().gym))}"></label><button class="btn primary wide" data-a="gym-ren-save">Save</button>`)};
 ACT['gym-ren-save']=()=>{const n=$('#gName').value.trim();if(!n)return;C().gyms.find(g=>g.id===C().gym).name=n;saveConfig();closeSheet();render();toast('Renamed. Its machines now show '+n)};
 const gymCount=id=>Object.values(C().mach).filter(m=>m&&!m.gone&&m.gym===id).length;
-function gymMoves(){const c=C(),here=c.gym,others=c.gyms.filter(g=>g.id!==here&&gymCount(g.id));if(!others.length)return '';
-  const empty=!gymCount(here);
-  return `<div class="gm">${empty?`<p class="meta">${esc(gymName(here))} has no machines yet. If it’s the same place as ${esc(others[0].name)}, move them here so your weights and suggestions carry over.</p>`:''}${others.map(g=>`<div class="li"><span class="grow">${esc(g.name)} <small class="meta">· ${gymCount(g.id)} machine${gymCount(g.id)>1?'s':''}</small></span><button class="btn sm${empty?' primary':''}" data-a="gym-merge" data-id="${esc(g.id)}">Move to ${esc(gymName(here))}</button></div>`).join('')}</div>`}
+// A gym counts as used once a set has been logged on one of its machines (or a workout was started there).
+const doneOn=(e,id)=>{const m=M(e.m);return !e.skip&&m&&m.gym===id&&e.sets.some(x=>isDone(e,x))};
+const gymUsed=id=>sessions().some(s=>s.ex.some(e=>doneOn(e,id)||(s.gym===id&&!e.skip&&e.sets.some(x=>isDone(e,x)))))||!!(S.draft&&S.draft.ex.some(e=>doneOn(e,id)));
+// Only offered while the current gym has nothing logged: the fix for adding a gym when Rename was meant.
+function gymMoves(){const c=C(),here=c.gym;if(gymUsed(here))return '';const others=c.gyms.filter(g=>g.id!==here&&gymCount(g.id)&&gymUsed(g.id));if(!others.length)return '';
+  return `<div class="gm"><p class="meta">Nothing logged at ${esc(gymName(here))} yet. If it’s really the same place as another gym, move that gym’s machines here so your weights carry over. A different gym? Ignore this.</p>${others.map(g=>`<div class="li"><span class="grow">${esc(g.name)} <small class="meta">· ${gymCount(g.id)} machine${gymCount(g.id)>1?'s':''}</small></span><button class="btn sm" data-a="gym-merge" data-id="${esc(g.id)}">Move to ${esc(gymName(here))}</button></div>`).join('')}</div>`}
 ACT['gym-merge']=b=>{const from=b.dataset.id,c=C(),to=c.gym,fn=gymName(from),tn=gymName(to),n=gymCount(from);
   ask(`Move ${n} machine${n>1?'s':''} to ${tn}?`,`Use this when ${fn} and ${tn} are the same place. Every machine and its history moves to ${tn}, and ${fn} is removed.`,'Move machines',()=>{
-    for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===from)m.gym=to}c.gyms=c.gyms.filter(g=>g.id!==from);saveConfig();render();toast(`${n} machine${n>1?'s':''} moved to ${tn}`)})};
+    const moved=new Set(),exs=new Set();for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===from){m.gym=to;moved.add(k);exs.add(m.ex)}}
+    // Drop the blank machines this gym got automatically wherever a moved machine now takes their place.
+    const used=new Set();for(const s of Object.values(S.sessions||{}))if(s&&s.ex)for(const e of s.ex)used.add(e.m);if(S.draft)for(const e of S.draft.ex)if(e.sets.some(x=>isDone(e,x)))used.add(e.m);
+    for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===to&&!moved.has(k)&&exs.has(m.ex)&&!used.has(k)&&!m.name&&!m.notes&&!m.prof){delete c.mach[k];const e=c.ex[m.ex];if(e)e.mach=e.mach.filter(x=>x!==k)}}
+    c.gyms=c.gyms.filter(g=>g.id!==from);saveConfig();repointDraft();render();toast(`${n} machine${n>1?'s':''} moved to ${tn}`)})};
 ACT['ex-mv']=b=>{const a=C().days[b.dataset.day],i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];saveConfig();render()};
 const mOpts=(cur)=>`<option value="">–</option>${MUSCLES.map(m=>`<option${m===cur?' selected':''}>${m}</option>`).join('')}`;
 function exSheet(id,day){const e=X(id);
@@ -591,7 +630,7 @@ function exSheet(id,day){const e=X(id);
   <div class="g2"><label class="fl">Main muscle<select class="in" id="eM1">${mOpts(e.m1)}</select></label><label class="fl">Also works (half set)<select class="in" id="eM2">${mOpts(e.m2)}</select></label>
   <label class="fl">Rep min<input class="in" id="eMin" inputmode="numeric" value="${e.repMin??''}" placeholder="${C().settings.repMin}"></label><label class="fl">Rep max<input class="in" id="eMax" inputmode="numeric" value="${e.repMax??''}" placeholder="${C().settings.repMax}"></label></div>
   <label class="fl">Working sets<input class="in" id="eSets" inputmode="numeric" value="${e.sets??''}" placeholder="${C().settings.sets}"></label>
-  <h3>Machines</h3>${e.mach.map(M).filter(m=>m&&!m.gone).map(m=>`<button class="li tl" data-a="m-edit" data-id="${esc(m.id)}"><span class="grow"><b>${esc(mLabel(m))}</b><small class="meta">${m.name?' · '+esc(gymName(m.gym)):''} · ${m.unit==='pin'?'pin':'lbs'} · steps ${fw(m.step)}</small></span>${ICON.chev}</button>`).join('')}
+  <h3>Machines</h3>${e.mach.map(M).filter(m=>m&&!m.gone).sort(hereFirst).map(m=>`<button class="li tl" data-a="m-edit" data-id="${esc(m.id)}"><span class="grow"><b>${esc(mLabel(m))}</b><small class="meta">${m.name?' · '+esc(gymName(m.gym)):''} · ${m.unit==='pin'?'pin':'lbs'} · steps ${fw(m.step)}</small></span>${ICON.chev}</button>`).join('')}
   <button class="btn sm" data-a="m-new">${ICON.plus} Add machine</button>
   <div class="col"><button class="btn primary" data-a="ex-save">Save</button><button class="btn ghost" data-a="ex-rm">Remove from ${day==='upper'?'Upper':'Lower'} day</button></div>`);ES={id,day}}
 let ES=null;
