@@ -1,5 +1,23 @@
 // Sync with a private GitHub repo: the app keeps log.json and requests.json there,
 // Claude answers requests in answers.json (on its Sunday run, or when asked in a chat).
+const GH_DOC=`# Logbook data
+
+This private repo is written by the Logbook app. It holds one person's training and health log, so keep it private and never copy it anywhere else.
+
+## Files
+- \`log.json\`: the whole log. The app owns it: never edit it. Each collection (sessions, bw, sp, vt, lab, so, sx, ck, jr, st, rv, ins, sk) is an object of items keyed by id. Items with \`deleted: true\` are removed. Weights are in lbs and times are ms since epoch. A session is \`{type, start, end, gym, ex: [{id, name, m, skip, sets: [{w, r, rpe}]}]}\`, where \`m\` is a machine id. One-arm exercises log \`{L: {w, r, rpe}, R: {...}}\` per set. Exercises, machines and gyms are in \`config.ex\`, \`config.mach\` and \`config.gyms\`.
+- \`requests.json\`: things the app wants Claude to write. The app owns it: never edit it.
+- \`answers.json\`: Claude's answers. Claude owns it.
+
+## "Answer my Logbook requests" (and the Sunday run)
+1. Read \`requests.json\`. A request is pending if its \`id\` is not yet a key in \`answers.json\`.
+2. Each request's \`prompt\` is complete. Follow it exactly: format, length, and cite only the evidence it lists.
+3. Write \`answers.json\` as \`{"answers": {"<request id>": {"text": "<answer in Markdown>", "at": <ms since epoch>}}}\`, keeping earlier answers. It must stay valid JSON.
+4. Commit only \`answers.json\`, then \`git pull --rebase\` and push. The app picks the answers up the next time it syncs.
+
+## Questions in a chat
+Read \`log.json\` with code and answer from the real numbers. Say when data is missing rather than guessing. Training and health notes are general information, not medical advice.
+`;
 const GHK='logbook.gh';
 let GH=null;try{GH=JSON.parse(localStorage.getItem(GHK)||'null')}catch(e){GH=null}
 let GHS={busy:false,err:'',again:false};
@@ -52,6 +70,7 @@ async function ghSync(manual){if(!ghOn())return;if(GHS.busy){GHS.again=true;retu
       if(!L.sha||h!==GH.logHash||hashOf(L.text||'')!==h){await ghPut('log.json',body,L.sha,'Logbook sync');GH.logHash=h}
       const rq=JSON.stringify({app:'logbook',note:'Requests for Claude. Answer each one in answers.json under its id. See CLAUDE.md.',requests:REQ},null,1),rh=hashOf(rq);
       if(rh!==GH.reqHash){const R=await ghGet('requests.json');if(hashOf(R.text||'')!==rh)await ghPut('requests.json',rq,R.sha,'Logbook requests');GH.reqHash=rh}
+      if(!GH.docs){const D=await ghGet('CLAUDE.md');if(!D.sha)await ghPut('CLAUDE.md',GH_DOC,null,'How Claude uses this repo');GH.docs=true}
       GH.last=now();GHS.err='';ok=true}
     catch(e){const st=e&&e.status;if(st===409||st===422){continue}GHS.err=st?ghErr(st):'Couldn’t reach GitHub. It will try again.';break}}
   ghSave();GHS.busy=false;ghUI();if(manual&&ok)toast('Synced');if(manual&&!ok&&GHS.err)toast(GHS.err);
