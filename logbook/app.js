@@ -333,7 +333,7 @@ function exCard(e,i){const ex=X(e.id)||{name:e.name,mach:[]},m=M(e.m),u=unitOf(m
   const opts=ms.map(x=>`<option value="${esc(x.id)}"${x.id===e.m?' selected':''}>${esc(mLabel(x))}${x.name&&x.gym!==C().gym?' · '+esc(gymName(x.gym)):''}</option>`).join('')+'<option value="__new">+ New machine…</option>';
   const L=e.m?lastEntry(e.id,e.m,before()):null,sg=e.m?suggest(e.id,e.m,before()):{kind:'new',min:RR(ex).min,max:RR(ex).max},st=e.m&&WM==='draft'&&stall(e.id,e.m);
   const rows=e.sets.map((s,si)=>SIDES(e).map(sd=>{const x=pick(s,sd),ph=L&&L.e.sets[si]?pick(L.e.sets[si],sd):null,att=`data-i="${i}" data-s="${si}" data-sd="${sd||''}"`,on=vis(x);
-    return `<div class="srow${on?' ok':''}"><span class="sn">${si+1}${sd?`<em>${sd}</em>`:''}</span>
+    return `<div class="srow${on?' ok':''}">${on&&W&&W.prl&&W.prl[i+'-'+si+'-'+(sd||'')]?'<i class="prc">PR</i>':''}<span class="sn">${si+1}${sd?`<em>${sd}</em>`:''}</span>
     <input class="wt" inputmode="decimal" enterkeyhint="done" aria-label="Weight, set ${si+1}${sd?' '+sd:''}" data-in="set" data-f="w" ${att} value="${x.w==null?'':esc(fw(x.w))}" placeholder="${u==='pin'?'pin':'lbs'}">
     <button class="stp" data-a="rstep" data-d="-1" ${att} aria-label="One fewer rep">−</button><input class="rp" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" aria-label="Reps, set ${si+1}${sd?' '+sd:''}" data-in="set" data-f="r" ${att} value="${x.r==null?'':esc(x.r)}" placeholder="${ph&&ph.r?esc(ph.r):'reps'}"><button class="stp" data-a="rstep" data-d="1" ${att} aria-label="One more rep">+</button>
     <button class="chk${on?' on':''}" data-a="chk" ${att} aria-label="${on?'Undo set':'Complete set'}" aria-pressed="${on}">${ICON.check}</button></div>
@@ -361,12 +361,59 @@ const allChecked=e=>e.sets.every(s=>SIDES(e).every(sd=>vis(pick(s,sd))));
 function autoAdv(ms){cancelAdv();if(!W||WM!=='draft')return;const i=W.cur;if(i>=W.ex.length-1||!allChecked(W.ex[i]))return;
   ADV=setTimeout(()=>{ADV=0;if(W&&W.cur===i&&$('#sw').hidden){W.cur++;saveDraft();renderWo();toast('Next up: '+W.ex[W.cur].name)}},ms)}
 ACT.chk=b=>{const {x,q}=setRef(b);cancelAdv();
-  if(vis(x)){x.ok=false}else{const ri=$('#wo input[data-f="r"]'+q),wi=$('#wo input[data-f="w"]'+q);const r=num(ri&&ri.value)||num(ri&&ri.placeholder);
-    if(!(r>0)){toast('Enter your reps first');if(ri)ri.focus();return}x.r=Math.round(r);if(wi)x.w=num(wi.value);x.ok=true;startRest()}
+  if(vis(x)){x.ok=false;prUnset(b)}else{const ri=$('#wo input[data-f="r"]'+q),wi=$('#wo input[data-f="w"]'+q);const r=num(ri&&ri.value)||num(ri&&ri.placeholder);
+    if(!(r>0)){toast('Enter your reps first');if(ri)ri.focus();return}x.r=Math.round(r);if(wi)x.w=num(wi.value);x.ok=true;startRest();prLive(b)}
   rerenderCard();if(WM==='draft')saveDraft();if(x.ok)autoAdv(3500)};
 ACT.rstep=b=>{const {e,si,sd,x,q}=setRef(b),ri=$('#wo input[data-f="r"]'+q);const pv=si>0?pick(e.sets[si-1],sd):null;const base=num(ri.value)!=null?num(ri.value):(num(ri.placeholder)||(pv&&pv.r)||0);x.r=Math.max(1,base+(+b.dataset.d));ri.value=x.r;if(WM==='draft')saveDraft()};
 ACT.rc=b=>{const {x,q}=setRef(b),v=+b.dataset.v;x.rpe=x.rpe===v?null:v;$$('#wo button.rc'+q).forEach(c=>c.classList.toggle('on',+c.dataset.v===x.rpe));if(WM==='draft')saveDraft();if(ADV)autoAdv(700)};
 let AC=null,restDone=false;
+// ---------- PR moments ----------
+// A PR is a real best on this machine (same side for one-arm moves), compared with every earlier session:
+// heaviest load ever, best estimated 1RM (Epley), or most reps at that load or heavier. The first session on a machine sets the baseline.
+function prHist(e,sd,t,skipId){const out=[];
+  for(const s of sessions()){if(s.id===skipId||s.start>=t)continue;
+    for(const x of s.ex){if(x.id!==e.id||x.m!==e.m||x.skip)continue;
+      for(const set of x.sets){const v=pick(set,sd);if(v&&v.r>0&&v.w!=null&&v.ok!==false)out.push({L:loadOf(x,s,v.w),r:v.r,w:v.w,t:s.start})}}}
+  return out}
+function prJudge(hist,cand){if(!hist.length||!cand)return null;
+  const top=Math.max(...hist.map(a=>a.L)),best=Math.max(...hist.map(a=>e1(a.L,a.r)||0)),E=e1(cand.L,cand.r)||0,atLeast=hist.filter(a=>a.L>=cand.L);
+  if(cand.L>top){const h=hist.find(a=>a.L===top);return {kind:'top',prev:top,prevW:h.w,prevT:h.t}}
+  const reps=Math.max(0,...atLeast.map(a=>a.r));if(atLeast.length&&cand.r>reps)return {kind:'reps',prev:reps};
+  if(E>best+.05)return {kind:'e1',val:E,prev:best};
+  return null}
+const prUnit=(e,w,m)=>unitOf(m)==='pin'?'pin '+fw(w):(e.bwx?(w>0?'+':'')+fw(w)+' lbs':fw(w)+' lbs');
+function prLine(p){const m=M(p.m),u=unitOf(m)==='pin'?'':' lbs';
+  return p.kind==='top'?`${prUnit(p,p.w,m)} × ${p.r} · heaviest ever (was ${p.bwx?'+'+fw(p.prevW)+u:fw(p.prevW)+u})`
+    :p.kind==='e1'?`${prUnit(p,p.w,m)} × ${p.r} · est. 1RM ${Math.round(p.val)}${u} (+${Math.max(1,Math.round(p.val-p.prev))})`
+    :`${p.r} reps at ${prUnit(p,p.w,m)} · best was ${p.prev}`}
+// Live check when a set is ticked during a workout. Earlier sets in this workout count, so set 2 only fires if it beats set 1.
+function prLive(b){if(!W||WM!=='draft')return;const {e,si,sd,x}=setRef(b);if(!e||!e.m||!x||!(x.r>0)||x.w==null)return;
+  const hist=prHist(e,sd,W.start,W.id);if(!hist.length)return;
+  e.sets.forEach((set,j)=>{const y=pick(set,sd);if(j!==si&&y&&y.ok===true&&y.r>0&&y.w!=null)hist.push({L:loadOf(e,W,y.w),r:y.r,w:y.w,t:W.start})});
+  const p=prJudge(hist,{L:loadOf(e,W,x.w),r:x.r});if(!p)return;
+  W.prl=W.prl||{};W.prl[b.dataset.i+'-'+si+'-'+(sd||'')]=p.kind;saveDraft();rerenderCard();
+  const info=Object.assign({id:e.id,name:e.name,m:e.m,sd,w:x.w,r:x.r,bwx:!!e.bwx},p);
+  if(p.kind==='top')prBig(info);else prSmall(info)}
+function prUnset(b){if(!W||!W.prl)return;const {si,sd}=setRef(b);delete W.prl[b.dataset.i+'-'+si+'-'+(sd||'')]}
+function prChime(){try{ensureAudio();if(!AC)return;const t=AC.currentTime;[[660,0],[880,.12],[1320,.24]].forEach(([f,d])=>{const o=AC.createOscillator(),g=AC.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.25,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.35);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.4)})}catch(e){}}
+let PRT=0;
+function prBig(p){const el=document.createElement('div');el.className='prm';el.setAttribute('role','status');el.dataset.a='pr-close';
+  el.innerHTML=`<div class="prm-in"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="48" class="prm-t"/><circle cx="60" cy="60" r="48" class="prm-a"/></svg><b class="prm-pr">PR</b>
+  <h2>Heaviest ever</h2><p class="prm-ex">${esc(p.name)}${p.sd?' · '+p.sd:''}</p><p class="prm-n">${esc(prUnit(p,p.w,M(p.m)))} × ${p.r}</p><p class="meta">Up from ${esc(prUnit(p,p.prevW,M(p.m)))} · ${esc(fD(p.prevT))}</p><small class="meta">Tap to keep going</small></div>`;
+  document.querySelectorAll('.prm').forEach(x=>x.remove());$('#wo').appendChild(el);prChime();clearTimeout(PRT);PRT=setTimeout(()=>el.classList.add('out'),3200);setTimeout(()=>el.remove(),3700)}
+function prSmall(p){const el=document.createElement('div');el.className='prb';el.setAttribute('role','status');
+  el.innerHTML=`<b>PR</b><span><strong>${esc(p.name)}${p.sd?' · '+p.sd:''}</strong><br>${esc(prLine(p))}</span>`;
+  document.querySelectorAll('.prb').forEach(x=>x.remove());$('#wo').appendChild(el);setTimeout(()=>el.classList.add('out'),2600);setTimeout(()=>el.remove(),3000)}
+ACT['pr-close']=()=>{document.querySelectorAll('.prm').forEach(x=>x.remove())};
+// Final list for the saved workout: each exercise/side's best set compared with all earlier sessions.
+function sessionPRs(s){const out=[];
+  for(const e of s.ex){if(e.skip||!e.m)continue;
+    for(const sd of SIDES(e)){const hist=prHist(e,sd,s.start,s.id);if(!hist.length)continue;let bestP=null;
+      const sets=e.sets.map(set=>pick(set,sd)).filter(v=>v&&v.r>0&&v.w!=null&&v.ok!==false);
+      const rank={top:3,reps:2,e1:1};
+      for(const v of sets){const p=prJudge(hist,{L:loadOf(e,s,v.w),r:v.r});if(p&&(!bestP||rank[p.kind]>rank[bestP.kind]||(p.kind===bestP.kind&&loadOf(e,s,v.w)*(1+v.r/30)>bestP.L*(1+bestP.r/30))))bestP=Object.assign({id:e.id,name:e.name,m:e.m,sd,w:v.w,r:v.r,L:loadOf(e,s,v.w),bwx:!!e.bwx},p)}
+      if(bestP)out.push(bestP)}}
+  return out}
 function ensureAudio(){try{if(!AC){const A=window.AudioContext||window.webkitAudioContext;if(A)AC=new A()}if(AC&&AC.state==='suspended')AC.resume()}catch(e){}}
 function beep(){try{if(!AC)return;const t=AC.currentTime;[0,.25,.5].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,t+d);g.gain.exponentialRampToValueAtTime(.3,t+d+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d+.18);o.connect(g).connect(AC.destination);o.start(t+d);o.stop(t+d+.2)})}catch(e){}}
 function tick(){if(!W)return;const tm=$('#woTime');if(tm&&WM==='draft')tm.textContent=clock(now()-W.start);
@@ -388,11 +435,11 @@ ACT.finish=()=>{const n=W.ex.filter(e=>!e.skip&&e.sets.some(s=>isDone(e,s))).len
 function cleanSession(s){s.ex=s.ex.map(e=>{const sets=e.sets.filter(x=>SIDES(e).some(sd=>{const y=pick(x,sd);return y&&y.r>0&&y.ok!==false}));
     sets.forEach(x=>{for(const sd of SIDES(e)){const y=pick(x,sd);if(!(y&&y.r>0&&y.ok!==false)){if(sd)x[sd]={w:null,r:null,rpe:null}}else y.ok=true}});
     return Object.assign({},e,{sets,skip:e.skip||!sets.length})});delete s.cur;delete s.restEnd;return s}
-ACT['do-finish']=()=>{const s=cleanSession(clone(W));s.end=now();s.bw=latestBw()||s.bw||null;upsert('sessions',s);S.draft=null;saveDraft(true);closeSheet();closeWo();
+ACT['do-finish']=()=>{const s=cleanSession(clone(W));s.end=now();s.bw=latestBw()||s.bw||null;delete s.prl;s.prs=sessionPRs(s);upsert('sessions',s);S.draft=null;saveDraft(true);closeSheet();closeWo();
   const ups=s.ex.filter(e=>!e.skip&&e.m).map(e=>({e,sg:suggest(e.id,e.m)})).filter(x=>x.sg.kind==='up');
-  openSheet(shHead('Workout saved')+`<p class="meta">${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} working sets</p>${ups.length?`<h3>Next time, go up on</h3>${ups.map(x=>`<div class="li"><span class="grow">${esc(x.e.name)}</span>${targetTxt(x.sg,M(x.e.m))}</div>`).join('')}`:'<p>No weight jumps yet. Chase reps next time.</p>'}<button class="btn primary wide" data-a="close">Done</button>`)};
+  openSheet(shHead('Workout saved')+`<p class="meta">${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} working sets</p>${s.prs.length?`<h3>${s.prs.length} PR${s.prs.length>1?'s':''} today</h3>${s.prs.map(p=>`<div class="li"><span class="grow">${esc(p.name)}${p.sd?' · '+p.sd:''}</span><span class="meta">${esc(prLine(p))}</span></div>`).join('')}`:''}${ups.length?`<h3>Next time, go up on</h3>${ups.map(x=>`<div class="li"><span class="grow">${esc(x.e.name)}</span>${targetTxt(x.sg,M(x.e.m))}</div>`).join('')}`:'<p>No weight jumps yet. Chase reps next time.</p>'}<button class="btn primary wide" data-a="close">Done</button>`)};
 ACT.discard=()=>ask('Discard this workout?','Nothing from this session will be saved.','Discard',()=>{S.draft=null;saveDraft(true);closeWo()});
-ACT['save-edit']=()=>{const s=cleanSession(clone(W)),isNew=s.isNew;delete s.isNew;if(isNew&&!s.ex.some(e=>!e.skip&&e.sets.length)){toast('Log at least one set first');return}upsert('sessions',s);closeWo();toast(isNew?'Workout logged':'Workout updated')};
+ACT['save-edit']=()=>{const s=cleanSession(clone(W)),isNew=s.isNew;delete s.isNew;delete s.prl;if(isNew&&!s.ex.some(e=>!e.skip&&e.sets.length)){toast('Log at least one set first');return}s.prs=sessionPRs(s);upsert('sessions',s);closeWo();toast(isNew?'Workout logged':'Workout updated')};
 
 // machine settings
 let MS=null;
@@ -464,11 +511,11 @@ ACT.pt=b=>{PT=b.dataset.v;render()};ACT.pm=b=>{P.metric=b.dataset.v;render()};AC
 // ---------------- History ----------------
 function vHistory(){const list=[...sessions().map(s=>({t:s.start,k:'l',s})),...items('sp').map(x=>({t:pY(x.date).getTime()+43200000,k:'g',x}))].sort((a,b)=>b.t-a.t);let mo='',html='';
   for(const it of list){const d=new Date(it.t),m=MON[d.getMonth()]+' '+d.getFullYear();if(m!==mo){mo=m;html+=`<div class="lbl mo">${m}</div>`}
-    if(it.k==='l'){const s=it.s,n=s.ex.reduce((a,e)=>a+e.sets.length,0);html+=`<button class="li hcard" data-a="hs" data-id="${esc(s.id)}"><span class="badge">${s.type==='upper'?'U':'L'}</span><span class="grow"><b>${s.type==='upper'?'Upper':'Lower'}</b><small class="meta"> · ${esc(fD(s.start))}</small><br><small class="meta">${dur(s.end-s.start)} · ${n} sets</small></span>${ICON.chev}</button>`}
+    if(it.k==='l'){const s=it.s,n=s.ex.reduce((a,e)=>a+e.sets.length,0);html+=`<button class="li hcard" data-a="hs" data-id="${esc(s.id)}"><span class="badge">${s.type==='upper'?'U':'L'}</span><span class="grow"><b>${s.type==='upper'?'Upper':'Lower'}</b><small class="meta"> · ${esc(fD(s.start))}</small><br><small class="meta">${dur(s.end-s.start)} · ${n} sets${s.prs&&s.prs.length?` · <b class="prt">${s.prs.length} PR${s.prs.length>1?'s':''}</b>`:''}</small></span>${ICON.chev}</button>`}
     else{const x=it.x;html+=`<button class="li hcard" data-a="sport-edit" data-id="${esc(x.id)}"><span class="badge g">G</span><span class="grow"><b>${esc(sportName(x))}</b><small class="meta"> · ${esc(fYd(x.date))}</small><br><small class="meta">${x.min} min${x.kcal?' · ~'+Math.round(x.kcal)+' kcal':''}${x.rpe!=null?' · effort '+x.rpe:''}</small></span>${ICON.chev}</button>`}}
   return `${pageHead('History')}<button class="btn wide" data-a="review">Weekly review</button>${html||'<div class="card empty"><h2>Nothing yet</h2><p class="meta">Finished workouts and games show up here.</p></div>'}`}
 ACT.hs=b=>{const s=S.sessions[b.dataset.id];if(!s)return;
-  openSheet(shHead(`${s.type==='upper'?'Upper':'Lower'} · ${esc(fD(s.start))}`)+`<p class="meta">${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} working sets${s.bw?' · bodyweight '+fw(s.bw):''}</p>${s.ex.map(e=>{const m=M(e.m);return `<div class="li col0"><div><b>${esc(e.name)}</b> <small class="meta">${esc(m?m.name:'')}</small></div><div class="meta">${e.skip?'Skipped':esc(setsTxt(e))}</div>${e.pain?`<div class="meta warnt">Pain note: ${esc(e.pain)}</div>`:''}</div>`}).join('')}<div class="col"><button class="btn" data-a="h-edit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="h-del" data-id="${esc(s.id)}">Delete workout</button></div>`)};
+  openSheet(shHead(`${s.type==='upper'?'Upper':'Lower'} · ${esc(fD(s.start))}`)+`<p class="meta">${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} working sets${s.bw?' · bodyweight '+fw(s.bw):''}</p>${s.ex.map(e=>{const m=M(e.m),pr=(s.prs||[]).filter(p=>p.id===e.id);return `<div class="li col0"><div><b>${esc(e.name)}</b> <small class="meta">${esc(m?mLabel(m):'')}</small>${pr.length?' <i class="prc in">PR</i>':''}</div>${pr.map(p=>`<div class="meta prt">${esc((p.sd?p.sd+' · ':'')+prLine(p))}</div>`).join('')}<div class="meta">${e.skip?'Skipped':esc(setsTxt(e))}</div>${e.pain?`<div class="meta warnt">Pain note: ${esc(e.pain)}</div>`:''}</div>`}).join('')}<div class="col"><button class="btn" data-a="h-edit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="h-del" data-id="${esc(s.id)}">Delete workout</button></div>`)};
 ACT['h-edit']=b=>{const s=S.sessions[b.dataset.id];closeSheet();openWo('edit',clone(s))};
 ACT['h-del']=b=>{const id=b.dataset.id;ask('Delete this workout?','It will be removed from your history and charts.','Delete',()=>{removeItem('sessions',id);render()})};
 
