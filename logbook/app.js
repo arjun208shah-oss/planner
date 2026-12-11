@@ -481,7 +481,33 @@ function vProgress(){const tabs=seg('pt',PT,[['sets','Weekly sets'],['lifts','Li
   <div class="row wrap">${seg('pm',P.metric,[['w','Top weight'],['e','Est. 1RM']])}${seg('pv',P.mode,[['m','By machine'],['r','Relative %']])}</div>
   ${arr.length?`<div class="card">${figHtml('pfig',250)}${legend(arr)}<p class="meta">${P.mode==='r'?'Each machine starts at 0% on your first session with it, so machines with different labels can share one chart.':P.metric==='e'?'Estimated with the Epley formula from 4–7 rep sets: a trend line, not a real max.':'Heaviest working set each session, as labeled on the machine.'}${ex.bw?' For pull-ups, top weight is added weight; estimated 1RM uses bodyweight plus added weight.':''}</p></div>`:'<div class="card empty"><h2>No sessions yet</h2><p class="meta">Log this exercise once and its chart starts here.</p></div>'}
   ${stalls.length?`<div class="stall"><b>Stalled:</b> ${stalls.map(m=>esc(mLabel(M(m)))).join(', ')}. Three sessions without beating the one before. <button class="why" data-a="stall-why">What to try</button></div>`:''}
+  ${guideCard(P.ex)}
   ${hist.length?`<div class="card"><h2>Recent sessions</h2>${hist.map(s=>{const e=s.ex.find(x=>x.id===P.ex);const m=M(e.m);return `<div class="li col0"><div class="row"><b class="grow">${esc(fD(s.start))}</b><span class="meta">${esc(m?mLabel(m):'')}</span></div><div class="meta">${esc(setsTxt(e))}</div></div>`}).join('')}</div>`:''}`}
+// ---------- Exercise guide (Lifts page) ----------
+const CONF={strong:['Strong','Direct studies on this exercise'],some:['Some','Related studies, not this exact exercise'],theory:['Theory','From anatomy; no direct studies yet']};
+const PROF={stretch:'Heaviest at the stretch',mid:'Heaviest in the middle',squeeze:'Heaviest at the squeeze',even:'About even'};
+function gdFit(m,want){if(!m.prof)return '';if(want==='any')return 'Fine for this exercise';
+  return m.prof==='stretch'?'Good match':m.prof==='even'||m.prof==='mid'?'OK match':'Light at the stretch: lower slowly and pause there, or try another machine'}
+function guideCard(id){const g=typeof GUIDE!=='undefined'&&GUIDE[id],ex=X(id);if(!g||!ex)return '';const cf=CONF[g.conf]||CONF.theory;
+  const ms=ex.mach.map(M).filter(m=>m&&!m.gone&&!ex.bw);
+  return `<details class="card gd"${P.gd?' open':''}><summary><span class="grow"><b>How to train it</b><br><small class="meta">${esc(g.best)}</small></span><span class="cf cf-${g.conf}">${cf[0]}</span></summary>
+  <div class="gl"><b>Profile</b><p>${esc(g.prof)}</p></div><div class="gl"><b>Angle</b><p>${esc(g.angle)}</p></div><div class="gl"><b>Spot it</b><p>${esc(g.spot)}</p></div>
+  ${ms.length?`<div class="gml"><b>Your machines</b>${ms.map(m=>`<div class="li"><span class="grow">${esc(mLabel(m))}<br><small class="meta">${m.prof?esc(PROF[m.prof])+' · '+esc(gdFit(m,g.want)):'Not tested yet'}</small></span><button class="btn sm" data-a="gd-test" data-m="${esc(m.id)}">${m.prof?'Retest':'Test'}</button></div>`).join('')}</div>`:''}
+  <p class="meta">Evidence: <b>${cf[0]}</b> · ${esc(cf[1])}.</p>
+  <div class="row wrap">${g.refs.map(srcBtn).join('')}<button class="src" data-a="gd-how">How profiles work ›</button></div></details>`}
+document.addEventListener('toggle',e=>{const t=e.target;if(t&&t.matches&&t.matches('details.gd'))P.gd=t.open},true);
+ACT['gd-test']=b=>{const m=M(b.dataset.m);if(!m)return;
+  openSheet(shHead('Where is it heaviest?')+`<p class="meta">${esc(mLabel(m))} · ${esc((X(m.ex)||{}).name||'')}</p>
+  <ol class="brs"><li>Use about half your working weight.</li><li>Hold still for 5 seconds at three spots: fully stretched, halfway, and squeezed.</li><li>Tap the hold that was hardest.</li></ol>
+  <div class="col">${[['stretch','At the stretch'],['mid','Halfway'],['squeeze','At the squeeze'],['even','About the same']].map(([v,l])=>`<button class="btn${m.prof===v?' primary':''}" data-a="gd-set" data-m="${esc(m.id)}" data-v="${v}">${l}</button>`).join('')}</div>
+  <p class="meta">This measures how hard each spot feels for you, which is what your muscles respond to. No tools needed, and you can redo it anytime.</p>${m.prof?`<button class="btn ghost wide" data-a="gd-clear" data-m="${esc(m.id)}">Clear result</button>`:''}`)};
+ACT['gd-set']=b=>{const m=C().mach[b.dataset.m];if(!m)return;m.prof=b.dataset.v;saveConfig();closeSheet();P.gd=true;render();toast('Saved: '+PROF[m.prof].toLowerCase())};
+ACT['gd-clear']=b=>{const m=C().mach[b.dataset.m];if(!m)return;delete m.prof;saveConfig();closeSheet();P.gd=true;render()};
+ACT['gd-how']=()=>openSheet(shHead('How resistance profiles work')+`<p>A machine’s profile is where in the rep it feels heaviest.</p>
+  <div class="gl"><b>Types</b><p>Descending: hardest at the stretch. Ascending: hardest at the squeeze. Bell: hardest in the middle. Flat: about even.</p></div>
+  <div class="gl"><b>What matters most</b><p>Working hard while the muscle is stretched tends to help growth. The profile itself has mattered less in direct tests: cable vs free-weight curls and lateral raises grew muscle about the same. So a deep stretch every rep beats hunting for the perfect machine.</p></div>
+  <div class="gl"><b>Spot it without tools</b><p>Hold test: hold half your weight still at the stretch, middle and squeeze; the hardest hold is where it’s heaviest. Cams: the machine is heaviest where the cable leaves the widest part of the oval wheel. Cables: heaviest when the cable makes a right angle with the moving part of your body. Levers and dumbbells: heaviest when the lever or your arm is level with the floor.</p></div>
+  <div class="row wrap">${['wolf23','wolf25','nunes20','larsen25'].map(srcBtn).join('')}</div>`);
 const BAND={lo:10,hi:20,cap:30,sess:11,max:32};
 function plannedSets(){const week={},per={};MUSCLES.forEach(m=>{week[m]=0;per[m]=0});
   for(const day of ['upper','lower']){const s={};MUSCLES.forEach(m=>s[m]=0);
