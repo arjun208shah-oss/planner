@@ -1,7 +1,7 @@
 // Keeps Logbook working with no signal: every file is stored on the phone,
 // served from there first, and refreshed in the background when online.
-const V='logbook-57918a616b';
-const FILES=["./", "app.js", "data.js", "fonts.css", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/russo-one-latin-400-normal.woff2", "health.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "mind.js", "solo.js", "style.css", "sync.js"];
+const V='logbook-2d85958572';
+const FILES=["./", "app.js", "data.js", "fonts.css", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/russo-one-latin-400-normal.woff2", "health.js", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "mind.js", "solo.js", "style.css"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('logbook-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;const u=new URL(r.url),base=new URL('./',self.location);
