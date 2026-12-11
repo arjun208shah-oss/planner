@@ -321,3 +321,4 @@ button.wd{padding:2px 0 4px;border-radius:12px}
 .gml{margin-top:14px;border-top:1px solid var(--ln);padding-top:8px}.gml>b{display:block;font:400 13px var(--hd);text-transform:uppercase;letter-spacing:.04em;color:var(--acc);margin-bottom:2px}.gml .btn{flex:none}
 .gd .row.wrap{gap:6px 12px;margin-top:6px}
 .brs{margin:4px 0 12px;padding-left:20px;color:var(--mut);line-height:1.6}.brs li{margin:2px 0}
+.ptype{color:var(--acc)}
