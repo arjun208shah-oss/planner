@@ -289,3 +289,4 @@ button.wd{padding:2px 0 4px;border-radius:12px}
 .net.off::before{background:#FCC419}.net.wait::before{background:var(--b)}
 .wo-prog .net{margin-left:auto;margin-right:8px}
 .gm{margin-top:12px;border-top:1px solid var(--ln);padding-top:6px}.gm .li{gap:10px}.gm .btn{flex:none}
+.mv{align-items:flex-start}.mv small{line-height:1.6}.mv a{color:var(--acc);overflow-wrap:anywhere}.mvb{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
