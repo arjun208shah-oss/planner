@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Logbook</title>
+<meta name="description" content="Lifting log for an upper/lower split, with progress charts, games, health and a journal.">
+<meta name="theme-color" content="#121214">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Logbook">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+<style>
+html.solo,html.solo body{background:#121214}
+.sb{align-items:flex-start}.sbb{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.brs{margin:4px 0 12px;padding-left:20px;color:var(--mut);line-height:1.6}.brs li{margin:2px 0}
+.brerr{color:var(--warn)}#brReq{margin-top:10px}a.btn{text-decoration:none}
+</style>
+</head>
+<body data-sec="train">
+<main id="view"><p class="meta">Loading your log&hellip;</p></main>
+<nav class="tabs" id="tabs" aria-label="Sections">
+  <button data-a="tab" data-t="train" aria-current="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/></svg>Train</button>
+  <button data-a="tab" data-t="progress"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19h16M6 15l4-4 3 3 6-7"/></svg>Progress</button>
+  <button data-a="tab" data-t="health"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Wellness</button>
+  <button data-a="tab" data-t="history"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>History</button>
+</nav>
+<div id="wo" class="wo" hidden></div>
+<div id="sw" class="sw" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="health.js"></script>
+<script src="mind.js"></script>
+<script src="solo.js"></script>
+</body>
+</html>
