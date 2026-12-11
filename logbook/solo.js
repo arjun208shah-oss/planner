@@ -107,5 +107,18 @@ labRead=async function(){if(isOff()){toast('You’re offline. Reading a report n
 ACT['lab-up']=()=>labRead();
 
 // ---------- offline: cache the app itself ----------
-if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
+// Updates: iPhone resumes a home-screen app without reloading it, so check for a new version
+// every time the app comes back to the front, and switch to it right away if you just opened it.
+let SOLO_REG=null,soloShown=now(),soloLastCheck=0,soloReloading=false;
+if('serviceWorker' in navigator){
+  const hadCtl=!!navigator.serviceWorker.controller;let firstClaim=!hadCtl;
+  addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(r=>{SOLO_REG=r}).catch(()=>{})});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)return;soloShown=now();
+    if(SOLO_REG&&now()-soloLastCheck>30e3){soloLastCheck=now();SOLO_REG.update().catch(()=>{})}});
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(firstClaim){firstClaim=false;return}if(soloReloading)return;
+    const a=document.activeElement,typing=a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName);
+    if(now()-soloShown<10000&&!typing&&$('#sw').hidden){soloReloading=true;location.reload();return}
+    soloUpdateBar()})}
+function soloUpdateBar(){if($('#updBar'))return;const b=document.createElement('button');b.id='updBar';b.className='updbar';
+  b.textContent='New version ready · Tap to update';b.onclick=()=>{soloReloading=true;location.reload()};document.body.appendChild(b)}
 setSync('local');render();
