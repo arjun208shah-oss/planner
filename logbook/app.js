@@ -222,7 +222,7 @@ function drawChart(fig,arr,o){const svg=fig.querySelector('svg'),tip=fig.querySe
     geo=[];arr.forEach((a,k)=>{const col=colHex(k);const d=a.pts.map((p,j)=>(j?'L':'M')+XX(p.t).toFixed(1)+' '+YY(p.v).toFixed(1)).join(' ');
       g+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"${a.dash?' stroke-dasharray="6 5"':''}/>`;
       a.pts.forEach((p,j)=>{const x=XX(p.t),y=YY(p.v),last=j===a.pts.length-1;geo.push({x,y,p,a});
-        g+=last?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${col}" stroke="${CD}" stroke-width="2"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${col}"/>`})});
+        g+=p.hollow?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${last?4.5:3.2}" fill="${CD}" stroke="${col}" stroke-width="2"/>`:last?`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="${col}" stroke="${CD}" stroke-width="2"/>`:`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="2.6" fill="${col}"/>`})});
     g+=`<circle class="hl" r="8" fill="none" stroke="${IK}" stroke-width="2" visibility="hidden"/>`;
     svg.setAttribute('viewBox',`0 0 ${Wd} ${H}`);svg.innerHTML=g;tip.hidden=true};
   const ro=new ResizeObserver(draw);ro.observe(fig);ROs.push(ro);draw();
@@ -487,24 +487,48 @@ ACT['m-save']=()=>{const o={name:$('#mName').value.trim(),gym:$('#mGym').value,u
 ACT['m-del']=()=>{const id=MS.mid,back=MS.back;ask('Remove this machine?','Its history stays in your log, but it won’t show in the picker.','Remove',()=>{C().mach[id].gone=true;saveConfig();render();if(back)exSheet(back.id,back.day)})};
 
 // ---------------- Progress ----------------
-let P={ex:null,metric:'w',mode:'m'};
-function series(exId,metric,mode){const out={};
+let P={ex:null,metric:'r',mode:'m'};
+// The rep count graphs convert to: the middle of the exercise's rep range (6 for 4–7).
+const repN=ex=>{const {min,max}=RR(ex);return Math.max(1,Math.round((min+max)/2))};
+// One set as the weight you could do for N reps. Possible reps = reps done + reps left from the RPE (RPE 8 = 2 left),
+// then Epley. Converting only a few reps keeps it on the near-straight part of the rep curve (Nuzzo 2024).
+// Rough: more than 10 possible reps (equations get worse), or RPE under 7 (rep-left guesses get worse; Halperin 2022).
+function nRep(L,r,rpe,N){const rir=rpe!=null?Math.max(0,10-rpe):0,R=r+rir;return {v:L*(1+R/30)/(1+N/30),R,rir,rough:R>10||(rpe!=null&&rpe<7)}}
+function series(exId,metric,mode){const out={},N=repN(X(exId));
   for(const s of sessions().slice().reverse()){const e=s.ex.find(x=>x.id===exId);if(!e||e.skip)continue;
     for(const sd of SIDES(e)){const sets=e.sets.map(z=>pick(z,sd)).filter(x=>x&&x.r>0&&x.w!=null);if(!sets.length)continue;
-      const v=metric==='w'?Math.max(...sets.map(x=>x.w)):Math.max(...sets.map(x=>e1(loadOf(e,s,x.w),x.r)));const m=M(e.m),key=e.m+(sd||'');
-      (out[key]||(out[key]={name:mLabel(m)+(sd?' · '+sd:''),unit:unitOf(m),dash:sd==='R',pts:[]})).pts.push({t:s.start,v,raw:v})}}
-  let arr=Object.values(out);if(mode==='r')arr=arr.filter(a=>a.pts[0].v>0).map(a=>Object.assign({},a,{pts:a.pts.map(p=>({t:p.t,raw:p.raw,v:(p.raw/a.pts[0].raw-1)*100}))}));return arr}
+      let best=null;for(const x of sets){const L=loadOf(e,s,x.w),c=metric==='w'?{v:x.w}:metric==='e'?{v:e1(L,x.r)}:nRep(L,x.r,x.rpe,N);if(!best||c.v>best.v)best=Object.assign(c,{x})}
+      const m=M(e.m),key=e.m+(sd||'');
+      (out[key]||(out[key]={name:mLabel(m)+(sd?' · '+sd:''),unit:unitOf(m),dash:sd==='R',pts:[]})).pts.push({t:s.start,v:best.v,raw:best.v,x:best.x,R:best.R,rir:best.rir,hollow:!!best.rough})}}
+  let arr=Object.values(out);if(mode==='r')arr=arr.filter(a=>a.pts[0].v>0).map(a=>Object.assign({},a,{pts:a.pts.map(p=>Object.assign({},p,{v:(p.raw/a.pts[0].raw-1)*100}))}));return arr}
+// Per line: change since the first session, over the last 4 weeks (gains slow with training age, so recent change says more),
+// and how far the latest session sits from your best (below it = rebuilding, e.g. after a break).
+function progSum(arr){const pc=v=>(v>=0?'+':'')+Math.round(v)+'%';
+  return `<div class="psum">${arr.map((a,k)=>{const ok=a.pts.filter(q=>!q.hollow),p=ok.length>=2?ok:a.pts,f=p[0],l=p[p.length-1],bits=[];
+    if(p.length<2)bits.push('First session');else{if(f.raw>0)bits.push(`${pc((l.raw/f.raw-1)*100)} since ${fS(f.t)}`);
+      const ago=p.filter(q=>q.t<=l.t-28*DAY).pop();if(ago&&ago.raw>0)bits.push(`${pc((l.raw/ago.raw-1)*100)} last 4 weeks`);
+      const best=Math.max(...p.map(q=>q.raw)),gap=best>0?(l.raw/best-1)*100:0;bits.push(gap>-0.5?'at your best':`${Math.round(-gap)||1}% below your best`);if(p!==a.pts&&ok.length<a.pts.length)bits.push('rough dots left out')}
+    return `<div><i style="background:${COLV[k%COLV.length]}"></i><span><b>${esc(a.name)}</b> ${bits.join(' · ')}</span></div>`}).join('')}</div>`}
 function vProgress(){const tabs=seg('pt',PT,[['sets','Weekly sets'],['lifts','Lifts']]);
   if(PT==='sets')return vSets(tabs);
   const all=[...C().days.upper,...C().days.lower],extra=Object.keys(C().ex).filter(id=>!all.includes(id)&&sessions().some(s=>s.ex.some(e=>e.id===id)));if(!P.ex||!X(P.ex))P.ex=all[0];
   const og=(l,ids)=>ids.length?`<optgroup label="${l}">${ids.map(id=>`<option value="${esc(id)}"${id===P.ex?' selected':''}>${esc(X(id).name)}</option>`).join('')}</optgroup>`:'';
-  const arr=series(P.ex,P.metric,P.mode),hist=sessions().filter(s=>s.ex.some(e=>e.id===P.ex&&!e.skip)).slice(0,4),ex=X(P.ex);
+  const ex=X(P.ex),N=repN(ex),conv=P.metric!=='w',all0=series(P.ex,P.metric,P.mode),pinOut=conv&&all0.some(a=>a.unit==='pin'),arr=conv?all0.filter(a=>a.unit!=='pin'):all0,hist=sessions().filter(s=>s.ex.some(e=>e.id===P.ex&&!e.skip)).slice(0,4);
   const units=[...new Set(arr.map(a=>a.unit))],ul=units.length===1?(units[0]==='pin'?'pin':'lbs'):'';
-  if(arr.length)chart('pfig',arr,{zero:P.mode==='r',fmt:P.mode==='r'?(v=>Math.round(v)+'%'):(v=>fw(Math.round(v))),tip:(p,a)=>`${fS(p.t)} · ${a.name} · ${P.mode==='r'?(p.v>=0?'+':'')+Math.round(p.v)+'% ('+fw(r1(p.raw))+')':fw(r1(p.v))+(ul?' '+ul:'')}`});
+  const tipf=(p,a)=>{const x=p.x,u=ul?' '+ul:'';let t=`${fS(p.t)} · ${a.name} · ${fw(x.w)}×${x.r}${x.rpe!=null?' @'+x.rpe:''}`;
+    if(P.mode==='r')t+=` · ${p.v>=0?'+':''}${Math.round(p.v)}%`;else if(P.metric==='r')t+=` → ≈${fw(Math.round(p.v))}${u} for ${N}${p.rir>0?` (${fw(p.R)} possible)`:''}`;else if(P.metric==='e')t+=` → ≈${fw(Math.round(p.v))}${u} 1RM`;
+    return t+(p.hollow?' · rough':'')};
+  if(arr.length)chart('pfig',arr,{zero:P.mode==='r',fmt:P.mode==='r'?(v=>Math.round(v)+'%'):(v=>fw(Math.round(v))),tip:tipf});
+  const note=P.mode==='r'?'Each machine starts at 0% on your first session with it, so machines with different labels can share one chart.'
+    :P.metric==='r'?`Your best set each session, as the weight you could do for ${N} reps. Reps you had left count too, from your effort rating: RPE 8 means about 2 more. Hollow dots are rougher: more than 10 possible reps, or under RPE 7. Tap a dot for the real set.`
+    :P.metric==='e'?'Estimated with the Epley formula from 4–7 rep sets: a trend line, not a real max.':'Heaviest working set each session, as labeled on the machine. Reps aren’t counted here.';
+  const srcs=P.metric==='r'&&P.mode!=='r'?`<div class="srcrow">${srcBtn('nuzzo24')}${srcBtn('halperin22')}${srcBtn('e1rm')}</div>`:'';
   const stalls=ex.mach.filter(m=>M(m)&&stall(P.ex,m));
   return `${pageHead('Progress')}${tabs}<label class="fl">Exercise<select class="in" data-c="pex">${og('Upper',C().days.upper)}${og('Lower',C().days.lower)}${og('Other',extra)}</select></label>
-  <div class="row wrap">${seg('pm',P.metric,[['w','Top weight'],['e','Est. 1RM']])}${seg('pv',P.mode,[['m','By machine'],['r','Relative %']])}</div>
-  ${arr.length?`<div class="card">${figHtml('pfig',250)}${legend(arr)}<p class="meta">${P.mode==='r'?'Each machine starts at 0% on your first session with it, so machines with different labels can share one chart.':P.metric==='e'?'Estimated with the Epley formula from 4–7 rep sets: a trend line, not a real max.':'Heaviest working set each session, as labeled on the machine.'}${ex.bw?' For pull-ups, top weight is added weight; estimated 1RM uses bodyweight plus added weight.':''}</p></div>`:'<div class="card empty"><h2>No sessions yet</h2><p class="meta">Log this exercise once and its chart starts here.</p></div>'}
+  <div class="row wrap">${seg('pm',P.metric,[['r',N+'-rep weight'],['w','Top weight'],['e','Est. 1RM']])}${seg('pv',P.mode,[['m','By machine'],['r','Relative %']])}</div>
+  ${arr.length?`<div class="card">${figHtml('pfig',250)}${progSum(arr)}<p class="meta">${note}${ex.bw?(P.metric==='w'?' For pull-ups, top weight is added weight.':' For pull-ups, this counts bodyweight plus added weight.'):''}${pinOut?' Pin-numbered machines only show under Top weight, since pin numbers aren’t pounds.':''}</p>${srcs}</div>`
+    :pinOut?'<div class="card empty"><h2>Pin machine</h2><p class="meta">Pin numbers aren’t pounds, so this machine only shows under Top weight.</p></div>'
+    :'<div class="card empty"><h2>No sessions yet</h2><p class="meta">Log this exercise once and its chart starts here.</p></div>'}
   ${stalls.length?`<div class="stall"><b>Stalled:</b> ${stalls.map(m=>esc(mLabel(M(m)))).join(', ')}. Three sessions without beating the one before. <button class="why" data-a="stall-why">What to try</button></div>`:''}
   ${guideCard(P.ex)}
   ${hist.length?`<div class="card"><h2>Recent sessions</h2>${hist.map(s=>{const e=s.ex.find(x=>x.id===P.ex);const m=M(e.m);return `<div class="li col0"><div class="row"><b class="grow">${esc(fD(s.start))}</b><span class="meta">${esc(m?mLabel(m):'')}</span></div><div class="meta">${esc(setsTxt(e))}</div></div>`}).join('')}</div>`:''}`}

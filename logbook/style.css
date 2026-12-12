@@ -330,3 +330,6 @@ button.wd{padding:2px 0 4px;border-radius:12px}
 .atg b{color:var(--ink);font-weight:600}.atg span{margin-left:auto;color:var(--acc);font-weight:600}
 .card.lk{padding:12px 16px 4px;margin-top:12px}.card.lk .qh{margin-bottom:8px}.card.lk .fl{margin-bottom:8px}
 .lkp{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%}
+.psum{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;font-size:13px;color:var(--mut)}
+.psum>div{display:flex;align-items:baseline;gap:8px}.psum i{flex:none;width:14px;height:3px;border-radius:2px;transform:translateY(-3px)}.psum b{color:var(--ink);font-weight:600}
+.srcrow{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px}
