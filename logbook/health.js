@@ -128,9 +128,11 @@ ACT['so-del']=b=>{removeItem('so',b.dataset.id);render()};
 // ---------------- Labs ----------------
 let LSEL=null,LDRAFT=null,LCTL=null,LTR=null;
 const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
-const loadScript=src=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
+// Tamper check: hashes of the exact files (identical to the official pdfjs-dist 3.11.174 package). The browser refuses a file that doesn't match.
+const PDFJS_SRI={'pdf.min.js':'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e','pdf.worker.min.js':'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'};
+const loadScript=(src,sri)=>new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;if(sri){s.integrity=sri;s.crossOrigin='anonymous'}s.onload=res;s.onerror=()=>rej(new Error('load'));document.head.appendChild(s)});
 let pdfP=null;
-function pdfjs(){return pdfP||(pdfP=(async()=>{await loadScript(PDFJS+'pdf.min.js');await loadScript(PDFJS+'pdf.worker.min.js');const L=window.pdfjsLib||window['pdfjs-dist/build/pdf'];if(!L)throw new Error('pdf');L.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return L})().catch(e=>{pdfP=null;throw e}))}
+function pdfjs(){return pdfP||(pdfP=(async()=>{await loadScript(PDFJS+'pdf.min.js',PDFJS_SRI['pdf.min.js']);await loadScript(PDFJS+'pdf.worker.min.js',PDFJS_SRI['pdf.worker.min.js']);const L=window.pdfjsLib||window['pdfjs-dist/build/pdf'];if(!L)throw new Error('pdf');L.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';return L})().catch(e=>{pdfP=null;throw e}))}
 async function pdfToImages(file,max){const L=await pdfjs(),doc=await L.getDocument({data:new Uint8Array(await file.arrayBuffer()),isEvalSupported:false}).promise,out=[];
   for(let p=1;p<=Math.min(doc.numPages,max);p++){const page=await doc.getPage(p),v0=page.getViewport({scale:1}),vp=page.getViewport({scale:Math.min(2.2,1800/Math.max(v0.width,v0.height))});
     const c=document.createElement('canvas');c.width=Math.floor(vp.width);c.height=Math.floor(vp.height);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
