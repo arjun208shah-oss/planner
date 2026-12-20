@@ -252,6 +252,18 @@ ACT.tab=b=>{TAB=b.dataset.t;render();window.scrollTo(0,0)};
 
 // ---------------- Train ----------------
 const PLAN=['rest','upper','lower','upper','lower','upper','lower'];
+// Workouts always alternate upper and lower, counted from the last one you actually did, so a bonus rest-day session,
+// a swap, a skip or a missed day shifts the days after it. Sunday stays a rest day. Only today and later days that aren't
+// marked skipped are assumed to happen; a past day with nothing logged doesn't use up a turn.
+const OPP={upper:'lower',lower:'upper'};
+function planFor(k){const dw=pY(k).getDay();if(PLAN[dw]==='rest')return 'rest';
+  let lt=null,ld=null,bt=-Infinity;
+  for(const s of sessions()){const d=ymd(new Date(s.start));if(d<k&&OPP[s.type]&&s.start>bt){bt=s.start;lt=s.type;ld=d}}
+  if(S.draft&&OPP[S.draft.type]){const d=ymd(new Date(S.draft.start));if(d<k&&S.draft.start>bt){lt=S.draft.type;ld=d}}
+  if(!lt)return PLAN[dw];
+  const td=today();let n=0;const x=pY(ld);x.setDate(x.getDate()+1);
+  for(let d=ymd(x);d<k;x.setDate(x.getDate()+1),d=ymd(x))if(d>=td&&PLAN[x.getDay()]!=='rest'&&!(S.sk[d]&&!S.sk[d].deleted))n++;
+  return n%2?lt:OPP[lt]}
 const TN=t=>t==='upper'?'Upper':'Lower';
 function setupDone(){const p=C().profile;return !!(p.age||C().heightIn||p.bw0)}
 ACT.setup=()=>{openSheet(shHead('Finish setup')+`<p class="meta">Used for calorie estimates, BMI and lab takeaways. Saved only in your private data.</p>
@@ -279,10 +291,10 @@ function lockerCard(){if(!hasLockers())return '';const o=lockerGet();
 INP.lk=t=>{const o=lockerGet();o[t.dataset.f]=t.value.trim().slice(0,40);lockerSet(o)};
 function lockerPill(){if(!hasLockers())return '';const o=lockerGet();if(!o.no&&!o.code)return '';return `<span class="lkp">Locker ${esc(o.no||'?')}${o.code?' · '+esc(o.code):''}</span>`}
 let SEL=null;
-function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=S.sk[SEL]&&!S.sk[SEL].deleted,plan=PLAN[dw];
-  const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);const p=PLAN[x.getDay()];return p==='rest'?'rest day':TN(p)};
+function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=S.sk[SEL]&&!S.sk[SEL].deleted,plan=planFor(SEL);
+  const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);const p=planFor(ymd(x));return p==='rest'?'rest day':TN(p)};
   const mon=weekStart(sd);let wk='';
-  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),skd=S.sk[k]&&!S.sk[k].deleted,p=PLAN[wd];
+  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),skd=S.sk[k]&&!S.sk[k].deleted,p=planFor(k);
     wk+=`<button class="wd${did.length?' done':skd?' skip':''}${k===td?' today':''}${k===SEL?' sel':''}${p==='rest'?' off':''}" data-a="day" data-d="${k}" aria-label="${DOWL[wd]} ${MON[x.getMonth()]} ${x.getDate()}" aria-pressed="${k===SEL}"><small>${DOW[wd].slice(0,1)}</small><span>${did.length?ICON.check:skd?'–':p==='rest'?'Rest':TN(p).slice(0,1)}</span></button>`}
   const wkLabel=ymd(weekStart(t))===ymd(mon)?'This week':`${MON[mon.getMonth()]} ${mon.getDate()} – ${(()=>{const e=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);return MON[e.getMonth()]+' '+e.getDate()})()}`;
   const when=isT?DOWL[dw]:`${DOWL[dw]}, ${MON[sd.getMonth()]} ${sd.getDate()}`+(past?' · past':' · coming up');
@@ -292,7 +304,7 @@ function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),d
     main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button>${lockerCard()}`;lkd=1}
   else if(dayS.length){const s=dayS[0];main=`<div class="lbl">${when}</div><h1>${isT?'Done for today':TN(s.type)+' done'}</h1><p class="meta">${TN(s.type)} · ${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} sets.${isT?' Nice work.':''}</p><button class="btn wide" data-a="hs" data-id="${esc(s.id)}">View workout</button>${isT?`<p class="meta">Tomorrow: ${nextOf(SEL)}.</p>`:''}`}
   else if(sk){main=`<div class="lbl">${when}</div><h1>Skipped</h1><p class="meta">${isT?'No problem. Tomorrow: '+nextOf(SEL)+'.':'This day is marked as skipped.'}</p><button class="btn" data-a="unskip-day" data-d="${SEL}">Undo skip</button>`}
-  else if(plan==='rest'){main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">Recovery is part of the plan.${isT?' Upper is tomorrow.':''}</p>${past?'':`<div class="links"><button class="lnk" data-a="start" data-t="upper">Train Upper ${isT?'anyway':'now'}</button><button class="lnk" data-a="start" data-t="lower">Train Lower ${isT?'anyway':'now'}</button></div>`}`}
+  else if(plan==='rest'){main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">Recovery is part of the plan.${isT?` ${nextOf(SEL)} is tomorrow.`:''}</p>${past?'':`<div class="links"><button class="lnk" data-a="start" data-t="upper">Train Upper ${isT?'anyway':'now'}</button><button class="lnk" data-a="start" data-t="lower">Train Lower ${isT?'anyway':'now'}</button></div>`}`}
   else{const other=plan==='upper'?'lower':'upper';
     if(isT){main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><button class="btn primary big" data-a="start" data-t="${plan}">Start ${TN(plan)}</button>${lockerCard()}${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip today</button><button class="lnk" data-a="start" data-t="${other}">Do ${TN(other)} instead</button></div>`;lkd=1}
     else if(past)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><p class="meta">Nothing logged for this day.</p><button class="btn primary big" data-a="log-past" data-d="${SEL}" data-t="${plan}">Log this workout<small>Fill in what you did that day</small></button>${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Mark as skipped</button><button class="lnk" data-a="log-past" data-d="${SEL}" data-t="${other}">Log ${TN(other)} instead</button></div>`;
@@ -311,7 +323,7 @@ ACT['move-hide']=()=>{try{localStorage.setItem('logbook.moveHidden','1')}catch(e
 ACT.day=b=>{SEL=b.dataset.d;render()};
 ACT.wk=b=>{const d=pY(SEL||today());d.setDate(d.getDate()+7*(+b.dataset.d));SEL=ymd(d);render()};
 ACT['day-today']=()=>{SEL=today();render()};
-ACT['skip-day']=b=>{const d=(b&&b.dataset.d)||today();upsert('sk',{id:d,date:d,type:PLAN[pY(d).getDay()]});render()};
+ACT['skip-day']=b=>{const d=(b&&b.dataset.d)||today();upsert('sk',{id:d,date:d,type:planFor(d)});render()};
 ACT['unskip-day']=b=>{removeItem('sk',(b&&b.dataset.d)||today());render()};
 ACT['log-past']=b=>{const d=b.dataset.d,t=b.dataset.t,st=pY(d).getTime()+12*3600e3;
   const s={id:rid(),type:t,start:st,end:st+3600e3,gym:C().gym,bw:bwAt(d),cur:0,isNew:true,ex:C().days[t].filter(X).map(id=>{const e=mkEntry(id);prefill(e,st);return e})};
