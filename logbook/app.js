@@ -146,6 +146,11 @@ document.addEventListener('focusout',()=>{if(pend)setTimeout(()=>{if(!typing()){
 const C=()=>S.config,X=id=>C().ex[id],M=id=>C().mach[id];
 const RR=ex=>({min:ex&&ex.repMin!=null?ex.repMin:C().settings.repMin,max:ex&&ex.repMax!=null?ex.repMax:C().settings.repMax});
 const SIDES=e=>e.uni?['L','R']:[null];
+// One arm or both can differ by gym: a machine may set its own way; otherwise the exercise's default applies.
+// Each logged entry keeps the way it was done (e.uni), so past workouts never change.
+const uniOf=(exId,mid)=>{const m=mid&&M(mid);return m&&typeof m.uni==='boolean'?m.uni:!!(X(exId)||{}).uni};
+// An entry with nothing logged yet follows its machine: its sets are rebuilt as one-arm or both-arms.
+function fitLayout(e,b){const u=uniOf(e.id,e.m);if(!!e.uni===u||e.sets.some(x=>isDone(e,x)))return false;e.uni=u;e.sets=e.sets.map(()=>blankSet(e));prefill(e,b);return true}
 const pick=(set,sd)=>sd?set&&set[sd]:set;
 const isDone=(e,set)=>SIDES(e).some(sd=>{const x=pick(set,sd);return x&&x.r>0});
 const vis=x=>!!x&&(x.ok===true||(x.ok==null&&WM==='edit'&&!(W&&W.isNew)&&x.r>0));
@@ -334,7 +339,7 @@ ACT['log-past']=b=>{const d=b.dataset.d,t=b.dataset.t,st=pY(d).getTime()+12*3600
 const blankSet=e=>e.uni?{L:{w:null,r:null,rpe:null,ok:null},R:{w:null,r:null,rpe:null,ok:null}}:{w:null,r:null,rpe:null,ok:null};
 function prefill(e,before){const sg=e.m?suggest(e.id,e.m,before):{kind:'new'},w=sg.kind==='new'?null:sg.w;
   for(const s of e.sets)for(const sd of SIDES(e)){const x=pick(s,sd);if(!(x.r>0))x.w=w}}
-function mkEntry(id){const ex=X(id),n=ex.sets!=null?ex.sets:C().settings.sets,e={id,name:ex.name,uni:!!ex.uni,bwx:!!ex.bw,m:pickMachine(id),skip:false,sets:[]};
+function mkEntry(id){const ex=X(id),n=ex.sets!=null?ex.sets:C().settings.sets,e={id,name:ex.name,uni:false,bwx:!!ex.bw,m:pickMachine(id),skip:false,sets:[]};e.uni=uniOf(id,e.m);
   for(let i=0;i<n;i++)e.sets.push(blankSet(e));prefill(e);return e}
 function startWorkout(type){S.draft={id:rid(),type,start:now(),gym:C().gym,bw:latestBw(),restEnd:0,cur:0,ex:C().days[type].filter(X).map(mkEntry)};saveDraft(true);openWo('draft')}
 ACT.start=b=>{const t=b.dataset.t;if(S.draft)ask('Start a new workout?',`You have a ${S.draft.type} workout in progress. Starting ${t} discards it.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
@@ -459,7 +464,7 @@ function tick(){if(!W)return;const tm=$('#woTime');if(tm&&WM==='draft')tm.textCo
   if(left<=0&&!restDone){restDone=true;beep()}}
 ACT['rest-add']=()=>{if(!W)return;W.restEnd=Math.max(W.restEnd,now())+30000;restDone=false;saveDraft();tick()};
 ACT['rest-skip']=()=>{if(!W)return;W.restEnd=0;saveDraft();tick()};
-CHG.mach=t=>{const i=+t.dataset.i,e=W.ex[i];if(t.value==='__new'){t.value=e.m||'';machSheet(null,e.id,i);return}e.m=t.value;prefill(e,before());rerenderCard();if(WM==='draft')saveDraft()};
+CHG.mach=t=>{const i=+t.dataset.i,e=W.ex[i];if(t.value==='__new'){t.value=e.m||'';machSheet(null,e.id,i);return}e.m=t.value;if(!fitLayout(e,before()))prefill(e,before());rerenderCard();if(WM==='draft')saveDraft()};
 ACT.skip=b=>{W.ex[+b.dataset.i].skip=true;if(WM==='draft')saveDraft();if(W.cur<W.ex.length-1){W.cur++;renderWo()}else rerenderCard()};
 ACT.unskip=b=>{W.ex[+b.dataset.i].skip=false;rerenderCard();if(WM==='draft')saveDraft()};
 ACT.addset=b=>{const e=W.ex[+b.dataset.i],ns=blankSet(e),ls=e.sets[e.sets.length-1];if(ls)for(const sd of SIDES(e))pick(ns,sd).w=pick(ls,sd).w;e.sets.push(ns);rerenderCard();if(WM==='draft')saveDraft()};
@@ -480,21 +485,25 @@ ACT['save-edit']=()=>{const s=cleanSession(clone(W)),isNew=s.isNew;delete s.isNe
 
 // machine settings
 let MS=null;
-function machSheet(mid,exId,cardI){const ex=X(exId),m=mid?M(mid):{name:'Machine '+(ex.mach.length+1),gym:C().gym,unit:'lbs',step:5,add:[],notes:''};MS={mid,exId,cardI,unit:unitOf(m),back:null};
+function machSheet(mid,exId,cardI){const ex=X(exId),m=mid?M(mid):{name:'Machine '+(ex.mach.length+1),gym:C().gym,unit:'lbs',step:5,add:[],notes:''};MS={mid,exId,cardI,unit:unitOf(m),uni:mid?uniOf(exId,mid):!!ex.uni,back:null};
   openSheet(shHead(mid?'Machine settings':'New machine')+`<p class="meta">${esc(ex.name)}</p>
   <label class="fl">Name<input class="in" id="mName" value="${esc(m.name)}" placeholder="${esc(mid?gymName(m.gym):'e.g. Life Fitness')}"></label>
   <label class="fl">Gym<select class="in" id="mGym">${C().gyms.map(g=>`<option value="${esc(g.id)}"${g.id===m.gym?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
+  <div class="fl">How I do it here<div style="margin-top:6px">${seg('muni',MS.uni?'1':'0',[['0','Both arms'],['1','One arm at a time']])}</div><small class="meta" style="display:block;margin-top:6px">Can differ by gym. Workouts already logged keep how they were done.</small></div>
   <div class="fl">Number I log${seg('munit',MS.unit,[['lbs','lbs on the stack'],['pin','Pin position']])}<small class="meta">Use pin position when the labels are missing or you don’t trust them.</small></div>
   <label class="fl">Weight steps<input class="in" id="mStep" inputmode="decimal" value="${esc(fw(m.step||5))}"></label>
   <label class="fl" id="mAddW"${MS.unit==='pin'?' hidden':''}>Add-on weights in lbs, comma separated<input class="in" id="mAdd" inputmode="decimal" value="${esc((m.add||[]).join(', '))}" placeholder="e.g. 2.5, 5"></label>
   <label class="fl">Notes: seat, pad, handles<textarea class="in" id="mNotes" placeholder="Seat 4, back pad 2">${esc(m.notes||'')}</textarea></label>
   <div class="col"><button class="btn primary" data-a="m-save">Save machine</button>${mid&&ex.mach.filter(id=>M(id)&&!M(id).gone).length>1?'<button class="btn ghost" data-a="m-del">Remove machine</button>':''}</div>
   <p class="meta">Each machine keeps its own history and suggestions. Weights are never compared across machines, because cams and pulleys change resistance through the movement.</p>`)}
-ACT.munit=b=>{MS.unit=b.dataset.v;$$('#sheet .seg button').forEach(x=>{x.classList.toggle('on',x.dataset.v===MS.unit)});$('#mAddW').hidden=MS.unit==='pin';const st=$('#mStep');if(MS.unit==='pin'&&st.value==='5')st.value='1';if(MS.unit==='lbs'&&st.value==='1')st.value='5'};
+ACT.munit=b=>{MS.unit=b.dataset.v;$$('#sheet .seg button[data-a="munit"]').forEach(x=>{x.classList.toggle('on',x.dataset.v===MS.unit)});$('#mAddW').hidden=MS.unit==='pin';const st=$('#mStep');if(MS.unit==='pin'&&st.value==='5')st.value='1';if(MS.unit==='lbs'&&st.value==='1')st.value='5'};
+ACT.muni=b=>{MS.uni=b.dataset.v==='1';$$('#sheet .seg button[data-a="muni"]').forEach(x=>{const on=x.dataset.v===b.dataset.v;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)})};
 ACT.mset=b=>{const e=W.ex[+b.dataset.i];if(e.m)machSheet(e.m,e.id,+b.dataset.i);else machSheet(null,e.id,+b.dataset.i)};
 ACT['m-save']=()=>{const o={name:$('#mName').value.trim(),gym:$('#mGym').value,unit:MS.unit,step:num($('#mStep').value)||(MS.unit==='pin'?1:5),add:MS.unit==='pin'?[]:$('#mAdd').value.split(',').map(num).filter(v=>v>0),notes:$('#mNotes').value.trim()};
   if(MS.mid)Object.assign(C().mach[MS.mid],o);else{const id='m_'+rid();C().mach[id]=Object.assign({id,ex:MS.exId},o);X(MS.exId).mach.push(id);MS.mid=id;
-    if(MS.cardI!=null&&W){const e=W.ex[MS.cardI];e.m=id;prefill(e,before());if(WM==='draft')saveDraft()}}
+    if(MS.cardI!=null&&W){const e=W.ex[MS.cardI];e.m=id;if(!fitLayout(e,before()))prefill(e,before());if(WM==='draft')saveDraft()}}
+  const mm=C().mach[MS.mid];if(MS.uni===!!X(MS.exId).uni)delete mm.uni;else mm.uni=MS.uni;
+  if(W){let ch=false;for(const e of W.ex)if(e.m===MS.mid&&fitLayout(e,before()))ch=true;if(ch&&WM==='draft')saveDraft()}
   saveConfig();const back=MS.back,ci=MS.cardI;closeSheet();if(W&&ci!=null)rerenderCard();else render();if(back)exSheet(back.id,back.day)};
 ACT['m-del']=()=>{const id=MS.mid,back=MS.back;ask('Remove this machine?','Its history stays in your log, but it won’t show in the picker.','Remove',()=>{C().mach[id].gone=true;saveConfig();render();if(back)exSheet(back.id,back.day)})};
 
@@ -636,7 +645,7 @@ ACT['gym-add-save']=()=>{const n=$('#gName').value.trim();if(!n)return;const id=
 function switchGym(id){const c=C();if(!c.gyms.some(g=>g.id===id))return;c.gym=id;const n=ensureGym(c,id);saveConfig();const d=repointDraft();render();
   toast(`Now at ${gymName(id)}${n?` · ${n} exercise${n>1?'s':''} start${n>1?'':'s'} fresh here`:''}${d?' · workout updated':''}`)}
 function repointDraft(){const d=S.draft;if(!d)return 0;let n=0;d.gym=C().gym;
-  for(const e of d.ex){if(e.sets.some(x=>isDone(e,x)))continue;const m=pickMachine(e.id);if(m&&m!==e.m){e.m=m;prefill(e);n++}}
+  for(const e of d.ex){if(e.sets.some(x=>isDone(e,x)))continue;const m=pickMachine(e.id);if(m&&m!==e.m){e.m=m;if(!fitLayout(e))prefill(e);n++}}
   saveDraft(true);return n}
 function atGym(){const c=C();if(c.gyms.length<2)return '';return `<button class="atg" data-a="gym-pick">At <b>${esc(gymName(c.gym))}</b><span>Switch</span></button>`}
 ACT['gym-pick']=()=>openSheet(shHead('Which gym?')+`<p class="meta">Each gym keeps its own machines and weights. Switching updates today’s targets.</p><div class="col">${C().gyms.map(g=>`<button class="btn${g.id===C().gym?' primary':''}" data-a="gym-go" data-id="${esc(g.id)}">${esc(g.name)}${g.id===C().gym?' · here now':''}</button>`).join('')}</div>`);
@@ -661,19 +670,23 @@ ACT['ex-mv']=b=>{const a=C().days[b.dataset.day],i=+b.dataset.i,j=i+(+b.dataset.
 const mOpts=(cur)=>`<option value="">–</option>${MUSCLES.map(m=>`<option${m===cur?' selected':''}>${m}</option>`).join('')}`;
 function exSheet(id,day){const e=X(id);
   openSheet(shHead(esc(e.name))+`<label class="fl">Name<input class="in" id="eName" value="${esc(e.name)}"></label>
-  <label class="tg"><input type="checkbox" id="eUni"${e.uni?' checked':''}><span>One arm at a time (log left and right)</span></label>
+  <label class="tg"><input type="checkbox" id="eUni"${uniOf(id,pickMachine(id))?' checked':''}><span>One arm at a time${C().gyms.length>1?' at '+esc(gymName(C().gym)):''} (log left and right)</span></label>${C().gyms.length>1?'<small class="meta">Each gym keeps its own setting: see Machines below.</small>':''}
   <label class="tg"><input type="checkbox" id="eBw"${e.bw?' checked':''}><span>Bodyweight exercise (log added weight)</span></label>
   <div class="g2"><label class="fl">Main muscle<select class="in" id="eM1">${mOpts(e.m1)}</select></label><label class="fl">Also works (half set)<select class="in" id="eM2">${mOpts(e.m2)}</select></label>
   <label class="fl">Rep min<input class="in" id="eMin" inputmode="numeric" value="${e.repMin??''}" placeholder="${C().settings.repMin}"></label><label class="fl">Rep max<input class="in" id="eMax" inputmode="numeric" value="${e.repMax??''}" placeholder="${C().settings.repMax}"></label></div>
   <label class="fl">Working sets<input class="in" id="eSets" inputmode="numeric" value="${e.sets??''}" placeholder="${C().settings.sets}"></label>
-  <h3>Machines</h3>${e.mach.map(M).filter(m=>m&&!m.gone).sort(hereFirst).map(m=>`<button class="li tl" data-a="m-edit" data-id="${esc(m.id)}"><span class="grow"><b>${esc(mLabel(m))}</b><small class="meta">${m.name?' · '+esc(gymName(m.gym)):''} · ${m.unit==='pin'?'pin':'lbs'} · steps ${fw(m.step)}</small></span>${ICON.chev}</button>`).join('')}
+  <h3>Machines</h3>${e.mach.map(M).filter(m=>m&&!m.gone).sort(hereFirst).map(m=>`<button class="li tl" data-a="m-edit" data-id="${esc(m.id)}"><span class="grow"><b>${esc(mLabel(m))}</b><small class="meta">${m.name?' · '+esc(gymName(m.gym)):''} · ${uniOf(e.id,m.id)?'one arm':'both arms'} · ${m.unit==='pin'?'pin':'lbs'} · steps ${fw(m.step)}</small></span>${ICON.chev}</button>`).join('')}
   <button class="btn sm" data-a="m-new">${ICON.plus} Add machine</button>
   <div class="col"><button class="btn primary" data-a="ex-save">Save</button><button class="btn ghost" data-a="ex-rm">Remove from ${day==='upper'?'Upper':'Lower'} day</button></div>`);ES={id,day}}
 let ES=null;
 ACT['ex-edit']=b=>exSheet(b.dataset.id,b.dataset.day);
 ACT['m-edit']=b=>{const back=Object.assign({},ES);machSheet(b.dataset.id,ES.id,null);MS.back=back};
 ACT['m-new']=()=>{const back=Object.assign({},ES);machSheet(null,ES.id,null);MS.back=back};
-ACT['ex-save']=()=>{const e=X(ES.id);e.name=$('#eName').value.trim()||e.name;e.uni=$('#eUni').checked;e.bw=$('#eBw').checked;e.m1=$('#eM1').value;e.m2=$('#eM2').value;
+ACT['ex-save']=()=>{const e=X(ES.id);e.name=$('#eName').value.trim()||e.name;const want=$('#eUni').checked;
+  // One gym: this is the exercise's default. Several: it sets only this gym's machines; other gyms keep theirs.
+  if(C().gyms.length<2){e.uni=want;for(const k of e.mach){const m=M(k);if(m)delete m.uni}}
+  else for(const k of e.mach){const m=M(k);if(m&&!m.gone&&m.gym===C().gym){if(want===!!e.uni)delete m.uni;else m.uni=want}}
+  if(S.draft){let ch=false;for(const x of S.draft.ex)if(x.id===e.id&&fitLayout(x))ch=true;if(ch)saveDraft(true)}e.bw=$('#eBw').checked;e.m1=$('#eM1').value;e.m2=$('#eM2').value;
   e.repMin=num($('#eMin').value);e.repMax=num($('#eMax').value);e.sets=num($('#eSets').value);saveConfig();closeSheet();render();toast('Saved')};
 ACT['ex-rm']=()=>{const {id,day}=ES;ask('Remove from this day?','Its history stays in your log and charts.','Remove',()=>{C().days[day]=C().days[day].filter(x=>x!==id);saveConfig();render()})};
 ACT['ex-add']=b=>{const day=b.dataset.day;openSheet(shHead('Add exercise')+`<label class="fl">Name<input class="in" id="nName"></label><label class="tg"><input type="checkbox" id="nUni"><span>One arm at a time</span></label><label class="fl">Main muscle<select class="in" id="nM1">${mOpts('')}</select></label><button class="btn primary wide" data-a="ex-add-save" data-day="${day}">Add</button>`)};
