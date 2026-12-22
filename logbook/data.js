@@ -166,7 +166,7 @@ const REFS={
   attarieh25:{k:'trial',d:'Randomized within-person trial · 10 weeks · ultrasound',g:'Exercise guide',t:'Curls with the arm behind you grew the biceps no more than preacher curls',c:'Attarieh et al., 2025 · Eur J Sport Sci 25(4):e12279',u:'https://doi.org/10.1002/ejsc.12279',
     f:'Fifteen young men did cable curls with one arm in front (preacher) and the other behind the body for 10 weeks, matched for resistance profile. Biceps and brachialis growth and strength were similar.',
     a:'Curl guide: shoulder angle matters little.'},
-  zabaleta23:{k:'trial',d:'Randomized trial · 9 weeks · trained women · ultrasound',g:'Exercise guide',t:'Preacher curls grew the lower arm; incline curls didn\u2019t reach significance',c:'Zabaleta-Korta et al., 2023 · J Hum Kinet 88:259–270',u:'https://doi.org/10.5114/jhk/163561',
+  zabaleta23:{k:'trial',d:'Randomized trial · 9 weeks · trained women · ultrasound',g:'Exercise guide',t:'Preacher curls grew the lower arm; incline curls didn\u2019t reach significance',c:'Zabaleta-Korta et al., 2023 · J Hum Kinet 87:259–270',u:'https://doi.org/10.5114/jhk/163561',
     f:'Thirty-eight trained women did incline or preacher curls for 9 weeks. The preacher group, loaded most where the arm muscles are stretched, grew significantly at the lower arm; no region of the incline group grew significantly. Differences between groups were not significant.',
     a:'Curl guide: descending.',q:'Between-group differences were not significant.'},
   ijsm25:{k:'trial',d:'Randomized trial · 8 weeks · ultrasound',g:'Exercise guide',t:'Preacher and incline curls grew different parts of the arm',c:'Kassiano et al., 2025 · Int J Sports Med 46(5):334–343',u:'https://doi.org/10.1055/a-2517-0509',
