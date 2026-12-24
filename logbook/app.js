@@ -299,14 +299,14 @@ let SEL=null;
 function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=S.sk[SEL]&&!S.sk[SEL].deleted,plan=planFor(SEL);
   const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);const p=planFor(ymd(x));return p==='rest'?'rest day':TN(p)};
   const mon=weekStart(sd);let wk='';
-  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),skd=S.sk[k]&&!S.sk[k].deleted,p=planFor(k);
+  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),skd=S.sk[k]&&!S.sk[k].deleted,p=k===td&&S.draft?S.draft.type:planFor(k);
     wk+=`<button class="wd${did.length?' done':skd?' skip':''}${k===td?' today':''}${k===SEL?' sel':''}${p==='rest'?' off':''}" data-a="day" data-d="${k}" aria-label="${DOWL[wd]} ${MON[x.getMonth()]} ${x.getDate()}" aria-pressed="${k===SEL}"><small>${DOW[wd].slice(0,1)}</small><span>${did.length?ICON.check:skd?'–':p==='rest'?'Rest':TN(p).slice(0,1)}</span></button>`}
   const wkLabel=ymd(weekStart(t))===ymd(mon)?'This week':`${MON[mon.getMonth()]} ${mon.getDate()} – ${(()=>{const e=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);return MON[e.getMonth()]+' '+e.getDate()})()}`;
   const when=isT?DOWL[dw]:`${DOWL[dw]}, ${MON[sd.getMonth()]} ${sd.getDate()}`+(past?' · past':' · coming up');
   const list=(tp)=>`<div class="card list"><div class="lh2"><span>${C().days[tp].length} exercises</span><span>Target</span></div>${C().days[tp].map(id=>{const e=X(id);if(!e)return '';const m=pickMachine(id),sg=m?suggest(id,m,past?pY(SEL).getTime()+12*3600e3:Infinity):{kind:'new'},st=!past&&m&&stall(id,m);return `<div class="li"><span class="grow">${esc(e.name)}${st?' <span class="stl">stalled</span>':''}</span>${targetTxt(sg,M(m))}</div>`}).join('')}</div>`;
   let main='',lkd=0;
   if(isT&&S.draft){const n=S.draft.ex.filter(e=>!e.skip&&e.sets.some(s=>isDone(e,s))).length;
-    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button>${lockerCard()}`;lkd=1}
+    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button><div class="links"><button class="lnk" data-a="start" data-t="${OPP[S.draft.type]}">Do ${TN(OPP[S.draft.type])} instead</button></div>${lockerCard()}`;lkd=1}
   else if(dayS.length){const s=dayS[0];main=`<div class="lbl">${when}</div><h1>${isT?'Done for today':TN(s.type)+' done'}</h1><p class="meta">${TN(s.type)} · ${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} sets.${isT?' Nice work.':''}</p><button class="btn wide" data-a="hs" data-id="${esc(s.id)}">View workout</button>${isT?`<p class="meta">Tomorrow: ${nextOf(SEL)}.</p>`:''}`}
   else if(sk){main=`<div class="lbl">${when}</div><h1>Skipped</h1><p class="meta">${isT?'No problem. Tomorrow: '+nextOf(SEL)+'.':'This day is marked as skipped.'}</p><button class="btn" data-a="unskip-day" data-d="${SEL}">Undo skip</button>`}
   else if(plan==='rest'){main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">Recovery is part of the plan.${isT?` ${nextOf(SEL)} is tomorrow.`:''}</p>${past?'':`<div class="links"><button class="lnk" data-a="start" data-t="upper">Train Upper ${isT?'anyway':'now'}</button><button class="lnk" data-a="start" data-t="lower">Train Lower ${isT?'anyway':'now'}</button></div>`}`}
@@ -342,7 +342,8 @@ function prefill(e,before){const sg=e.m?suggest(e.id,e.m,before):{kind:'new'},w=
 function mkEntry(id){const ex=X(id),n=ex.sets!=null?ex.sets:C().settings.sets,e={id,name:ex.name,uni:false,bwx:!!ex.bw,m:pickMachine(id),skip:false,sets:[]};e.uni=uniOf(id,e.m);
   for(let i=0;i<n;i++)e.sets.push(blankSet(e));prefill(e);return e}
 function startWorkout(type){S.draft={id:rid(),type,start:now(),gym:C().gym,bw:latestBw(),restEnd:0,cur:0,ex:C().days[type].filter(X).map(mkEntry)};saveDraft(true);openWo('draft')}
-ACT.start=b=>{const t=b.dataset.t;if(S.draft)ask('Start a new workout?',`You have a ${S.draft.type} workout in progress. Starting ${t} discards it.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
+// Nothing logged yet: switch straight away. Otherwise ask before throwing sets away.
+ACT.start=b=>{const t=b.dataset.t;if(S.draft&&S.draft.ex.some(e=>e.sets.some(s=>isDone(e,s))))ask('Start a new workout?',`Your ${TN(S.draft.type)} workout has sets logged. Starting ${TN(t)} discards them.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
 ACT.resume=()=>openWo('draft');
 let TT=0;
 function openWo(mode,obj){WM=mode;W=mode==='edit'?obj:S.draft;if(!W)return;if(!(W.cur>=0))W.cur=0;$('#wo').hidden=false;document.body.classList.add('lock');renderWo();clearInterval(TT);TT=setInterval(tick,500)}
