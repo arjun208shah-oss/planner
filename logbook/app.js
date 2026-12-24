@@ -347,7 +347,16 @@ const draftHasSets=()=>!!S.draft&&S.draft.ex.some(e=>e.sets.some(s=>isDone(e,s))
 function startWorkout(type){if(isRest(today()))removeItem('sk',today());S.draft={id:rid(),type,start:now(),gym:C().gym,bw:latestBw(),restEnd:0,cur:0,ex:C().days[type].filter(X).map(mkEntry)};saveDraft(true);openWo('draft')}
 // Nothing logged yet: switch straight away. Otherwise ask before throwing sets away.
 ACT.start=b=>{const t=b.dataset.t;if(draftHasSets())ask('Start a new workout?',`Your ${TN(S.draft.type)} workout has sets logged. Starting ${TN(t)} discards them.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
-ACT.resume=()=>openWo('draft');
+// Keep an unfinished workout in step with its day's exercise list: adds, removes, reorders and renames.
+// Logged sets are never touched, so an exercise removed from the day stays in this workout if it has any.
+function syncDraft(){const d=S.draft;if(!d||!C().days[d.type])return;const old=d.ex,ids=C().days[d.type].filter(X),cur=old[d.cur||0];
+  const next=ids.map(id=>old.find(e=>e.id===id)||mkEntry(id)).concat(old.filter(e=>!ids.includes(e.id)&&e.sets.some(x=>isDone(e,x))));
+  if(!next.length)return;let ch=next.length!==old.length||next.some((e,i)=>e!==old[i]);
+  for(const e of next){const x=X(e.id);if(x&&e.name!==x.name){e.name=x.name;ch=true}}
+  if(!ch)return;
+  if(d.prl){const o={};for(const k in d.prl){const [i,...rest]=k.split('-'),j=next.indexOf(old[+i]);if(j>=0)o[[j,...rest].join('-')]=d.prl[k]}d.prl=o}
+  const at=next.indexOf(cur);d.cur=at>=0?at:Math.min(d.cur||0,next.length-1);d.ex=next;saveDraft(true)}
+ACT.resume=()=>{syncDraft();openWo('draft')};
 let TT=0;
 function openWo(mode,obj){WM=mode;W=mode==='edit'?obj:S.draft;if(!W)return;if(!(W.cur>=0))W.cur=0;$('#wo').hidden=false;document.body.classList.add('lock');renderWo();clearInterval(TT);TT=setInterval(tick,500)}
 function closeWo(){cancelAdv();$('#wo').hidden=true;$('#wo').innerHTML='';document.body.classList.remove('lock');W=null;clearInterval(TT);render()}
@@ -670,7 +679,7 @@ ACT['gym-merge']=b=>{const from=b.dataset.id,c=C(),to=c.gym,fn=gymName(from),tn=
     const used=new Set();for(const s of Object.values(S.sessions||{}))if(s&&s.ex)for(const e of s.ex)used.add(e.m);if(S.draft)for(const e of S.draft.ex)if(e.sets.some(x=>isDone(e,x)))used.add(e.m);
     for(const k in c.mach){const m=c.mach[k];if(m&&m.gym===to&&!moved.has(k)&&exs.has(m.ex)&&!used.has(k)&&!m.name&&!m.notes&&!m.prof){delete c.mach[k];const e=c.ex[m.ex];if(e)e.mach=e.mach.filter(x=>x!==k)}}
     c.gyms=c.gyms.filter(g=>g.id!==from);saveConfig();repointDraft();render();toast(`${n} machine${n>1?'s':''} moved to ${tn}`)})};
-ACT['ex-mv']=b=>{const a=C().days[b.dataset.day],i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];saveConfig();render()};
+ACT['ex-mv']=b=>{const a=C().days[b.dataset.day],i=+b.dataset.i,j=i+(+b.dataset.d);if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];saveConfig();syncDraft();render()};
 const mOpts=(cur)=>`<option value="">–</option>${MUSCLES.map(m=>`<option${m===cur?' selected':''}>${m}</option>`).join('')}`;
 function exSheet(id,day){const e=X(id);
   openSheet(shHead(esc(e.name))+`<label class="fl">Name<input class="in" id="eName" value="${esc(e.name)}"></label>
@@ -691,12 +700,14 @@ ACT['ex-save']=()=>{const e=X(ES.id);e.name=$('#eName').value.trim()||e.name;con
   if(C().gyms.length<2){e.uni=want;for(const k of e.mach){const m=M(k);if(m)delete m.uni}}
   else for(const k of e.mach){const m=M(k);if(m&&!m.gone&&m.gym===C().gym){if(want===!!e.uni)delete m.uni;else m.uni=want}}
   if(S.draft){let ch=false;for(const x of S.draft.ex)if(x.id===e.id&&fitLayout(x))ch=true;if(ch)saveDraft(true)}e.bw=$('#eBw').checked;e.m1=$('#eM1').value;e.m2=$('#eM2').value;
-  e.repMin=num($('#eMin').value);e.repMax=num($('#eMax').value);e.sets=num($('#eSets').value);saveConfig();closeSheet();render();toast('Saved')};
-ACT['ex-rm']=()=>{const {id,day}=ES;ask('Remove from this day?','Its history stays in your log and charts.','Remove',()=>{C().days[day]=C().days[day].filter(x=>x!==id);saveConfig();render()})};
+  e.repMin=num($('#eMin').value);e.repMax=num($('#eMax').value);const ns=num($('#eSets').value),was=e.sets;e.sets=ns;
+  if(S.draft&&ns!==was)for(const x of S.draft.ex)if(x.id===e.id&&!x.sets.some(y=>isDone(x,y)))x.sets=mkEntry(x.id).sets.map(()=>blankSet(x)),prefill(x),saveDraft(true);
+  saveConfig();syncDraft();closeSheet();render();toast('Saved')};
+ACT['ex-rm']=()=>{const {id,day}=ES;ask('Remove from this day?','Its history stays in your log and charts.','Remove',()=>{C().days[day]=C().days[day].filter(x=>x!==id);saveConfig();syncDraft();render()})};
 ACT['ex-add']=b=>{const day=b.dataset.day;openSheet(shHead('Add exercise')+`<label class="fl">Name<input class="in" id="nName"></label><label class="tg"><input type="checkbox" id="nUni"><span>One arm at a time</span></label><label class="fl">Main muscle<select class="in" id="nM1">${mOpts('')}</select></label><button class="btn primary wide" data-a="ex-add-save" data-day="${day}">Add</button>`)};
 ACT['ex-add-save']=b=>{const n=$('#nName').value.trim();if(!n)return;const id='x_'+rid(),mid='m_'+rid();
   C().ex[id]={id,name:n,uni:$('#nUni').checked,bw:false,repMin:null,repMax:null,sets:null,m1:$('#nM1').value,m2:'',mach:[mid]};C().mach[mid]={id:mid,ex:id,name:'',gym:C().gym,unit:'lbs',step:5,add:[],notes:''};
-  C().days[b.dataset.day].push(id);saveConfig();closeSheet();render()};
+  C().days[b.dataset.day].push(id);saveConfig();const live=S.draft&&S.draft.type===b.dataset.day;syncDraft();closeSheet();render();toast(live?'Added to today’s workout too':'Added')};
 // backup
 function backupJson(){const o={app:'logbook',v:1,exported:new Date().toISOString(),config:S.config};for(const k in COLS)if(!NOLOCAL[k])o[k]=S[k];return JSON.stringify(o)}
 ACT.export=async()=>{const json=backupJson(),fn='logbook-backup-'+today()+'.json';
