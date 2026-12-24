@@ -217,7 +217,7 @@ function takePrompt(L){const p=C().profile,sup=C().supps.map(s=>s.n+(s.d?' ('+s.
 
 ABOUT THEM
 - ${p.age?p.age+' years old':'Age not given'}${p.sex?', '+p.sex:''}${C().heightIn?', '+Math.floor(C().heightIn/12)+' ft '+r1(C().heightIn%12)+' in':''}${latestBw()?', about '+fw(latestBw())+' lbs':''}.
-- Training: resistance training 6 days a week (upper/lower split, 1–2 hard sets of 4–7 reps per exercise), plus casual pickup basketball and flag football for fun (${g28} sessions logged in the last 4 weeks).
+- Training: resistance training most days of the week (alternating upper/lower, rest days taken as needed, 1–2 hard sets of 4–7 reps per exercise), plus casual pickup basketball and flag football for fun (${g28} sessions logged in the last 4 weeks).
 - ${preTxt(pre)}
 - Supplements: ${sup}.
 - Fasting for this draw: ${L.fasting===true?'yes':L.fasting===false?'no':'unknown'}.

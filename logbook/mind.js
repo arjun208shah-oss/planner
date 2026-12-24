@@ -87,7 +87,7 @@ function insPrompt(){const p=C().profile,ck=items('ck').filter(c=>pY(c.date).get
   const jr=items('jr').sort((a,b)=>a.date<b.date?1:-1).slice(0,20),pt=patterns();
   return `You are helping a ${p.age?p.age+'-year-old ':''}lifter and student understand their own motivation from their journal and logs. Be warm, direct and specific to their data. Do not diagnose anything.
 
-CONTEXT: They lift 6 days a week (upper/lower split, rest Sunday), play pickup basketball and flag football for fun (not competitive), and are studying. Ratings are 1–10 (stress: 10 = most stressed).
+CONTEXT: They alternate upper and lower lifting days, up to 6 or 7 a week, and take rest days when they want one (none are planned), play pickup basketball and flag football for fun (not competitive), and are studying. Ratings are 1–10 (stress: 10 = most stressed).
 
 DAILY CHECK-INS (date: motivation, mood, energy, stress)
 ${ck.map(c=>`${c.date}: ${c.mot??'-'}, ${c.mood??'-'}, ${c.en??'-'}, ${c.st??'-'}`).join('\n')||'none yet'}

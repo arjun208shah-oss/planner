@@ -256,18 +256,20 @@ const POST=[netUI];
 ACT.tab=b=>{TAB=b.dataset.t;render();window.scrollTo(0,0)};
 
 // ---------------- Train ----------------
-const PLAN=['rest','upper','lower','upper','lower','upper','lower'];
-// Workouts always alternate upper and lower, counted from the last one you actually did, so a bonus rest-day session,
-// a swap, a skip or a missed day shifts the days after it. Sunday stays a rest day. Only today and later days that aren't
-// marked skipped are assumed to happen; a past day with nothing logged doesn't use up a turn.
-const OPP={upper:'lower',lower:'upper'};
-function planFor(k){const dw=pY(k).getDay();if(PLAN[dw]==='rest')return 'rest';
+// Workouts always alternate upper and lower, counted from the last one you actually did, so a bonus session, a swap,
+// a rest day or a missed day shifts the days after it. No weekday is a planned rest: any day can be marked as one (S.sk).
+// Only today and later days that aren't marked as rest are assumed to happen; a past day with nothing logged doesn't use up a turn.
+const OPP={upper:'lower',lower:'upper'},PER_WK=3; // PER_WK: sessions of each type assumed for weekly set targets
+const isRest=k=>!!(S.sk[k]&&!S.sk[k].deleted);
+// Sundays were fixed rest days until this date, so older empty ones still read as rest.
+const FREE_REST='2026-12-24',oldRest=k=>k<FREE_REST&&pY(k).getDay()===0;
+function planFor(k){if(oldRest(k))return 'rest';const td=today();
   let lt=null,ld=null,bt=-Infinity;
   for(const s of sessions()){const d=ymd(new Date(s.start));if(d<k&&OPP[s.type]&&s.start>bt){bt=s.start;lt=s.type;ld=d}}
   if(S.draft&&OPP[S.draft.type]){const d=ymd(new Date(S.draft.start));if(d<k&&S.draft.start>bt){lt=S.draft.type;ld=d}}
-  if(!lt)return PLAN[dw];
-  const td=today();let n=0;const x=pY(ld);x.setDate(x.getDate()+1);
-  for(let d=ymd(x);d<k;x.setDate(x.getDate()+1),d=ymd(x))if(d>=td&&PLAN[x.getDay()]!=='rest'&&!(S.sk[d]&&!S.sk[d].deleted))n++;
+  if(!lt){lt='lower';ld=k<td?k:td;const y=pY(ld);y.setDate(y.getDate()-1);ld=ymd(y)}
+  let n=0;const x=pY(ld);x.setDate(x.getDate()+1);
+  for(let d=ymd(x);d<k;x.setDate(x.getDate()+1),d=ymd(x))if(d>=td&&!isRest(d))n++;
   return n%2?lt:OPP[lt]}
 const TN=t=>t==='upper'?'Upper':'Lower';
 function setupDone(){const p=C().profile;return !!(p.age||C().heightIn||p.bw0)}
@@ -296,24 +298,23 @@ function lockerCard(){if(!hasLockers())return '';const o=lockerGet();
 INP.lk=t=>{const o=lockerGet();o[t.dataset.f]=t.value.trim().slice(0,40);lockerSet(o)};
 function lockerPill(){if(!hasLockers())return '';const o=lockerGet();if(!o.no&&!o.code)return '';return `<span class="lkp">Locker ${esc(o.no||'?')}${o.code?' · '+esc(o.code):''}</span>`}
 let SEL=null;
-function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=S.sk[SEL]&&!S.sk[SEL].deleted,plan=planFor(SEL);
-  const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);const p=planFor(ymd(x));return p==='rest'?'rest day':TN(p)};
+function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),dw=sd.getDay(),isT=SEL===td,past=SEL<td,ss=sessions(),dayS=ss.filter(s=>ymd(new Date(s.start))===SEL),sk=isRest(SEL),plan=planFor(SEL);
+  const nextOf=d=>{const x=pY(d);x.setDate(x.getDate()+1);return isRest(ymd(x))?'rest day':TN(planFor(ymd(x)))};
   const mon=weekStart(sd);let wk='';
-  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),skd=S.sk[k]&&!S.sk[k].deleted,p=k===td&&S.draft?S.draft.type:planFor(k);
-    wk+=`<button class="wd${did.length?' done':skd?' skip':''}${k===td?' today':''}${k===SEL?' sel':''}${p==='rest'?' off':''}" data-a="day" data-d="${k}" aria-label="${DOWL[wd]} ${MON[x.getMonth()]} ${x.getDate()}" aria-pressed="${k===SEL}"><small>${DOW[wd].slice(0,1)}</small><span>${did.length?ICON.check:skd?'–':p==='rest'?'Rest':TN(p).slice(0,1)}</span></button>`}
+  for(let i=0;i<7;i++){const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),k=ymd(x),wd=x.getDay(),did=ss.filter(s=>ymd(new Date(s.start))===k),p=k===td&&S.draft?S.draft.type:isRest(k)?'rest':planFor(k);
+    wk+=`<button class="wd${did.length?' done':''}${k===td?' today':''}${k===SEL?' sel':''}${p==='rest'?' off':''}" data-a="day" data-d="${k}" aria-label="${DOWL[wd]} ${MON[x.getMonth()]} ${x.getDate()}" aria-pressed="${k===SEL}"><small>${DOW[wd].slice(0,1)}</small><span>${did.length?ICON.check:p==='rest'?'Rest':TN(p).slice(0,1)}</span></button>`}
   const wkLabel=ymd(weekStart(t))===ymd(mon)?'This week':`${MON[mon.getMonth()]} ${mon.getDate()} – ${(()=>{const e=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+6);return MON[e.getMonth()]+' '+e.getDate()})()}`;
   const when=isT?DOWL[dw]:`${DOWL[dw]}, ${MON[sd.getMonth()]} ${sd.getDate()}`+(past?' · past':' · coming up');
   const list=(tp)=>`<div class="card list"><div class="lh2"><span>${C().days[tp].length} exercises</span><span>Target</span></div>${C().days[tp].map(id=>{const e=X(id);if(!e)return '';const m=pickMachine(id),sg=m?suggest(id,m,past?pY(SEL).getTime()+12*3600e3:Infinity):{kind:'new'},st=!past&&m&&stall(id,m);return `<div class="li"><span class="grow">${esc(e.name)}${st?' <span class="stl">stalled</span>':''}</span>${targetTxt(sg,M(m))}</div>`}).join('')}</div>`;
   let main='',lkd=0;
   if(isT&&S.draft){const n=S.draft.ex.filter(e=>!e.skip&&e.sets.some(s=>isDone(e,s))).length;
-    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button><div class="links"><button class="lnk" data-a="start" data-t="${OPP[S.draft.type]}">Do ${TN(OPP[S.draft.type])} instead</button></div>${lockerCard()}`;lkd=1}
+    main=`<div class="lbl">${when}</div><h1>${TN(S.draft.type)} in progress</h1><p class="meta">${n} of ${S.draft.ex.length} exercises logged · started ${dur(now()-S.draft.start)} ago</p><button class="btn primary big" data-a="resume">Resume workout</button><div class="links"><button class="lnk" data-a="start" data-t="${OPP[S.draft.type]}">Do ${TN(OPP[S.draft.type])} instead</button><button class="lnk" data-a="rest-day" data-d="${td}">Take a rest day</button></div>${lockerCard()}`;lkd=1}
   else if(dayS.length){const s=dayS[0];main=`<div class="lbl">${when}</div><h1>${isT?'Done for today':TN(s.type)+' done'}</h1><p class="meta">${TN(s.type)} · ${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} sets.${isT?' Nice work.':''}</p><button class="btn wide" data-a="hs" data-id="${esc(s.id)}">View workout</button>${isT?`<p class="meta">Tomorrow: ${nextOf(SEL)}.</p>`:''}`}
-  else if(sk){main=`<div class="lbl">${when}</div><h1>Skipped</h1><p class="meta">${isT?'No problem. Tomorrow: '+nextOf(SEL)+'.':'This day is marked as skipped.'}</p><button class="btn" data-a="unskip-day" data-d="${SEL}">Undo skip</button>`}
-  else if(plan==='rest'){main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">Recovery is part of the plan.${isT?` ${nextOf(SEL)} is tomorrow.`:''}</p>${past?'':`<div class="links"><button class="lnk" data-a="start" data-t="upper">Train Upper ${isT?'anyway':'now'}</button><button class="lnk" data-a="start" data-t="lower">Train Lower ${isT?'anyway':'now'}</button></div>`}`}
+  else if(sk||plan==='rest'){const nx=nextOf(SEL);main=`<div class="lbl">${when}</div><h1>Rest day</h1><p class="meta">${isT?`Enjoy the break. Tomorrow: ${nx}.`:past?'You rested this day.':'You’ve marked this day as rest. Your workouts carry on after it.'}</p>${sk?`<button class="btn wide" data-a="unrest-day" data-d="${SEL}">${isT?'Train today instead':'Undo rest day'}</button>`:''}`}
   else{const other=plan==='upper'?'lower':'upper';
-    if(isT){main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><button class="btn primary big" data-a="start" data-t="${plan}">Start ${TN(plan)}</button>${lockerCard()}${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip today</button><button class="lnk" data-a="start" data-t="${other}">Do ${TN(other)} instead</button></div>`;lkd=1}
-    else if(past)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><p class="meta">Nothing logged for this day.</p><button class="btn primary big" data-a="log-past" data-d="${SEL}" data-t="${plan}">Log this workout<small>Fill in what you did that day</small></button>${list(plan)}<div class="links"><button class="lnk" data-a="skip-day" data-d="${SEL}">Mark as skipped</button><button class="lnk" data-a="log-past" data-d="${SEL}" data-t="${other}">Log ${TN(other)} instead</button></div>`;
-    else main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1>${list(plan)}<div class="links"><button class="lnk" data-a="start" data-t="${plan}">Start it now</button><button class="lnk" data-a="skip-day" data-d="${SEL}">Skip this day</button></div><p class="meta">Targets update after each workout you log.</p>`}
+    if(isT){main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><button class="btn primary big" data-a="start" data-t="${plan}">Start ${TN(plan)}</button><div class="links"><button class="lnk" data-a="rest-day" data-d="${SEL}">Take a rest day</button><button class="lnk" data-a="start" data-t="${other}">Do ${TN(other)} instead</button></div>${lockerCard()}${list(plan)}`;lkd=1}
+    else if(past)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><p class="meta">Nothing logged for this day.</p><button class="btn primary big" data-a="log-past" data-d="${SEL}" data-t="${plan}">Log this workout<small>Fill in what you did that day</small></button>${list(plan)}<div class="links"><button class="lnk" data-a="rest-day" data-d="${SEL}">Mark as rest day</button><button class="lnk" data-a="log-past" data-d="${SEL}" data-t="${other}">Log ${TN(other)} instead</button></div>`;
+    else main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1>${list(plan)}<div class="links"><button class="lnk" data-a="start" data-t="${plan}">Start it now</button><button class="lnk" data-a="rest-day" data-d="${SEL}">Make it a rest day</button></div><p class="meta">Targets update after each workout you log.</p>`}
   const rv=(dw===0||dw===1)&&isT?`<button class="qrow tl" data-a="review"><div class="qh"><b>Weekly review</b><span class="meta">Your ${dw===0?'week':'last week'} at a glance ${ICON.chev}</span></div></button>`:'';
   return `<div class="ph sm"><span class="wordmark">Logbook</span><button class="net" data-a="net" hidden></button>${gearBtn}</div>${moveBanner()}${setupDone()?'':`<button class="banner" data-a="setup"><span class="grow"><b>Finish setup</b><br><small>Age, height and weight for calorie and lab estimates</small></span>${ICON.chev}</button>`}
   <div class="wkh"><button class="ib" data-a="wk" data-d="-1" aria-label="Previous week">${ICON.back}</button><span class="grow">${wkLabel}</span>${isT?'':'<button class="lnk" data-a="day-today">Today</button>'}<button class="ib" data-a="wk" data-d="1" aria-label="Next week">${ICON.chev}</button></div>
@@ -328,11 +329,12 @@ ACT['move-hide']=()=>{try{localStorage.setItem('logbook.moveHidden','1')}catch(e
 ACT.day=b=>{SEL=b.dataset.d;render()};
 ACT.wk=b=>{const d=pY(SEL||today());d.setDate(d.getDate()+7*(+b.dataset.d));SEL=ymd(d);render()};
 ACT['day-today']=()=>{SEL=today();render()};
-ACT['skip-day']=b=>{const d=(b&&b.dataset.d)||today();upsert('sk',{id:d,date:d,type:planFor(d)});render()};
-ACT['unskip-day']=b=>{removeItem('sk',(b&&b.dataset.d)||today());render()};
+ACT['rest-day']=b=>{const d=(b&&b.dataset.d)||today(),dr=d===today()&&S.draft,go=()=>{if(dr){S.draft=null;saveDraft(true)}upsert('sk',{id:d,date:d});render()};
+  if(dr&&draftHasSets())ask('Take a rest day?',`Your ${TN(S.draft.type)} workout has sets logged. Taking a rest day discards them.`,'Discard and rest',go);else go()};
+ACT['unrest-day']=b=>{removeItem('sk',(b&&b.dataset.d)||today());render()};
 ACT['log-past']=b=>{const d=b.dataset.d,t=b.dataset.t,st=pY(d).getTime()+12*3600e3;
   const s={id:rid(),type:t,start:st,end:st+3600e3,gym:C().gym,bw:bwAt(d),cur:0,isNew:true,ex:C().days[t].filter(X).map(id=>{const e=mkEntry(id);prefill(e,st);return e})};
-  if(S.sk[d]&&!S.sk[d].deleted)removeItem('sk',d);openWo('edit',s)};
+  if(isRest(d))removeItem('sk',d);openWo('edit',s)};
 
 
 // ---------------- workout ----------------
@@ -341,9 +343,10 @@ function prefill(e,before){const sg=e.m?suggest(e.id,e.m,before):{kind:'new'},w=
   for(const s of e.sets)for(const sd of SIDES(e)){const x=pick(s,sd);if(!(x.r>0))x.w=w}}
 function mkEntry(id){const ex=X(id),n=ex.sets!=null?ex.sets:C().settings.sets,e={id,name:ex.name,uni:false,bwx:!!ex.bw,m:pickMachine(id),skip:false,sets:[]};e.uni=uniOf(id,e.m);
   for(let i=0;i<n;i++)e.sets.push(blankSet(e));prefill(e);return e}
-function startWorkout(type){S.draft={id:rid(),type,start:now(),gym:C().gym,bw:latestBw(),restEnd:0,cur:0,ex:C().days[type].filter(X).map(mkEntry)};saveDraft(true);openWo('draft')}
+const draftHasSets=()=>!!S.draft&&S.draft.ex.some(e=>e.sets.some(s=>isDone(e,s)));
+function startWorkout(type){if(isRest(today()))removeItem('sk',today());S.draft={id:rid(),type,start:now(),gym:C().gym,bw:latestBw(),restEnd:0,cur:0,ex:C().days[type].filter(X).map(mkEntry)};saveDraft(true);openWo('draft')}
 // Nothing logged yet: switch straight away. Otherwise ask before throwing sets away.
-ACT.start=b=>{const t=b.dataset.t;if(S.draft&&S.draft.ex.some(e=>e.sets.some(s=>isDone(e,s))))ask('Start a new workout?',`Your ${TN(S.draft.type)} workout has sets logged. Starting ${TN(t)} discards them.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
+ACT.start=b=>{const t=b.dataset.t;if(draftHasSets())ask('Start a new workout?',`Your ${TN(S.draft.type)} workout has sets logged. Starting ${TN(t)} discards them.`,'Discard and start',()=>startWorkout(t));else startWorkout(t)};
 ACT.resume=()=>openWo('draft');
 let TT=0;
 function openWo(mode,obj){WM=mode;W=mode==='edit'?obj:S.draft;if(!W)return;if(!(W.cur>=0))W.cur=0;$('#wo').hidden=false;document.body.classList.add('lock');renderWo();clearInterval(TT);TT=setInterval(tick,500)}
@@ -584,7 +587,7 @@ const BAND={lo:10,hi:20,cap:30,sess:11,max:32};
 function plannedSets(){const week={},per={};MUSCLES.forEach(m=>{week[m]=0;per[m]=0});
   for(const day of ['upper','lower']){const s={};MUSCLES.forEach(m=>s[m]=0);
     for(const id of C().days[day]){const ex=X(id);if(!ex)continue;const n=ex.sets!=null?ex.sets:C().settings.sets;if(ex.m1&&s[ex.m1]!=null)s[ex.m1]+=n;if(ex.m2&&ex.m2!==ex.m1&&s[ex.m2]!=null)s[ex.m2]+=n*.5}
-    const times=PLAN.filter(p=>p===day).length;MUSCLES.forEach(m=>{week[m]+=s[m]*times;per[m]=Math.max(per[m],s[m])})}
+    MUSCLES.forEach(m=>{week[m]+=s[m]*PER_WK;per[m]=Math.max(per[m],s[m])})}
   return {week,per}}
 const zoneOf=v=>v===0?['Not trained','none']:v<BAND.lo?['Below range','low']:v<=BAND.hi?['In range','ok']:v<=BAND.cap?['High','high']:['Past extra benefit','over'];
 function vSets(tabs){const ws=weekStart(new Date()).getTime(),done=weekSets(ws,ws+7*DAY),pl=plannedSets(),P2=pl.week,f=v=>Math.min(v,BAND.max)/BAND.max*100;
@@ -592,7 +595,7 @@ function vSets(tabs){const ws=weekStart(new Date()).getTime(),done=weekSets(ws,w
   const topSess=MUSCLES.reduce((a,m)=>pl.per[m]>pl.per[a]?m:a,MUSCLES[0]);
   const rows=MUSCLES.map(m=>{const z=zoneOf(P2[m]);return `<div class=\"bar\"><span>${m}</span><div class=\"track band\"><s style=\"left:${f(BAND.lo)}%;width:${f(BAND.hi)-f(BAND.lo)}%\"></s><i style=\"width:${f(done[m])}%\"></i>${P2[m]?`<u style=\"left:${f(P2[m])}%\"></u>`:''}</div><b class=\"z-${z[1]}\">${fw(done[m])}<small> / ${fw(P2[m])}</small></b></div>`}).join('');
   return `${pageHead('Progress')}${tabs}
-  <div class=\"card\"><h2>Sets per muscle</h2><p class=\"meta\">Shaded band: 10\u201320 sets a week, the best return for the effort. Bar = done this week, tick = your plan (3 sessions a week). Direct sets count 1, helper sets 0.5.</p>
+  <div class=\"card\"><h2>Sets per muscle</h2><p class=\"meta\">Shaded band: 10\u201320 sets a week, the best return for the effort. Bar = done this week, tick = your plan if you do Upper and Lower 3 times each. Direct sets count 1, helper sets 0.5.</p>
   <div class=\"bars\">${rows}</div><div class=\"legend2\"><span class=\"z-low\">Below 10</span><span class=\"z-ok\">10\u201320</span><span class=\"z-high\">20\u201330</span><span class=\"z-over\">30+</span></div></div>
   <div class=\"card\"><h2>Your plan</h2>
   ${inr.length?`<p><b>In range:</b> ${inr.join(', ')}.</p>`:''}${hi.length?`<p><b>Above 20:</b> ${hi.join(', ')}. Fine if you\u2019re recovering well; gains past 20 are small.</p>`:''}
