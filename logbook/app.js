@@ -650,17 +650,18 @@ function vProgress(){const ws=weekStart(new Date()).getTime(),done=weekSets(ws,w
 ACT.pm=b=>{P.metric=b.dataset.v;render()};ACT.pv=b=>{P.mode=b.dataset.v;render()};CHG.pex=t=>{P.ex=t.value;render()};
 
 // ---------------- History ----------------
-const CAL_W=16;
-// One square per day, newest week on the right, Monday at the top.
-function calCard(){const td=today(),ws=weekStart(new Date()),by={};for(const s of sessions()){const k=ymd(new Date(s.start));(by[k]=by[k]||[]).push(s)}
-  let cells='',mos='',last=-1,lastC=-9;
-  for(let c=0;c<CAL_W;c++){const m0=new Date(ws.getFullYear(),ws.getMonth(),ws.getDate()-7*(CAL_W-1-c)),mo=m0.getMonth();
-    if(mo!==last){if(c-lastC>=3||c===0){if(c<CAL_W-1){mos+=`<span style="grid-column:${c+1}">${MON[mo]}</span>`;lastC=c}}last=mo}
-    for(let d=0;d<7;d++){const x=new Date(m0.getFullYear(),m0.getMonth(),m0.getDate()+d),k=ymd(x);if(k>td){cells+='<span></span>';continue}
-      const ss=by[k],st=ss?'on':isRest(k)?'rs':'',w=ss?ss.map(s=>TN(s.type)).join(' and '):isRest(k)?'Rest day':'Nothing logged';
-      cells+=`<button class="cd ${st}${k===td?' td':''}" data-a="cal" data-d="${k}"${ss?` data-id="${esc(ss[0].id)}"`:''} aria-label="${fYd(k)}: ${w}"></button>`}}
-  const n=sessions().filter(s=>s.start>=now()-28*DAY).length;
-  return `<div class="card cal"><h2>Training days</h2><p class="meta"><b>${n}</b> workout${n===1?'':'s'} in the last 4 weeks</p><div class="cal-m" aria-hidden="true">${mos}</div><div class="cal-g">${cells}</div><div class="mm-l"><span><i class="con"></i>Trained</span><span><i class="crs"></i>Rest day</span><span><i class="l0"></i>Nothing logged</span></div></div>`}
+// Month calendar: Monday first, arrows go back as far as the first thing logged.
+let CALM=0; // months back from this one
+const MONL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function calCard(){const td=today(),t=new Date(),by={};for(const s of sessions()){const k=ymd(new Date(s.start));(by[k]=by[k]||[]).push(s)}
+  const first=[...Object.keys(by),...items('sk').map(x=>x.date)].filter(k=>k<=td).sort()[0]||td,f=pY(first),max=(t.getFullYear()-f.getFullYear())*12+t.getMonth()-f.getMonth();CALM=Math.min(Math.max(CALM,0),max);
+  const m=new Date(t.getFullYear(),t.getMonth()-CALM,1),y=m.getFullYear(),mo=m.getMonth(),days=new Date(y,mo+1,0).getDate(),name=MONL[mo]+(y===t.getFullYear()?'':' '+y);let cells='<span></span>'.repeat((m.getDay()+6)%7),n=0;
+  for(let d=1;d<=days;d++){const k=ymd(new Date(y,mo,d)),ss=by[k],rs=!ss&&isRest(k);if(ss)n+=ss.length;
+    if(k>td&&!rs){cells+=`<span class="cd fut"><i>${d}</i></span>`;continue}
+    cells+=`<button class="cd ${ss?'on':rs?'rday':''}${k===td?' td':''}" data-a="cal"${ss?` data-id="${esc(ss[0].id)}"`:''} aria-label="${fYd(k)}: ${ss?ss.map(s=>TN(s.type)).join(' and '):rs?'Rest day':'Nothing logged'}"><i>${d}</i></button>`}
+  return `<div class="card cal"><div class="cal-h"><button class="ib" data-a="calm" data-d="1" aria-label="Previous month"${CALM>=max?' disabled':''}>${ICON.back}</button><h2 aria-live="polite">${name}</h2><button class="ib" data-a="calm" data-d="-1" aria-label="Next month"${CALM?'':' disabled'}>${ICON.chev}</button></div>
+  <p class="meta"><b>${n}</b> workout${n===1?'':'s'}${CALM?'':' this month'}</p><div class="cal-g cal-w" aria-hidden="true">${['M','T','W','T','F','S','S'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cal-g">${cells}</div><div class="mm-l"><span><i class="con"></i>Trained</span><span><i class="crs"></i>Rest day</span></div></div>`}
+ACT.calm=b=>{CALM+=+b.dataset.d;render()};
 ACT.cal=b=>{if(b.dataset.id)ACT.hs(b);else toast(b.getAttribute('aria-label'))};
 function vHistory(){const list=sessions();let mo='',html='';
   for(const s of list){const d=new Date(s.start),m=MON[d.getMonth()]+' '+d.getFullYear();if(m!==mo){mo=m;html+=`<div class="lbl mo">${m}</div>`}
