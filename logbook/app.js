@@ -33,7 +33,7 @@ const LS='redline.v1';
 const COLS={sessions:'sessions',bw:'bw',sp:'sports',vt:'vitals',lab:'labs',so:'soreness',sx:'supps',ck:'checkins',jr:'journal',st:'study',rv:'reviews',ins:'insights',ph:'photos',sk:'skips'};
 const NOLOCAL={ph:1};
 let S={config:defaults(),draft:null,draftAt:0};for(const k in COLS)S[k]={};
-let TAB='train',HT='mind',PT='sets',W=null,WM='draft',ROOT=null,SYNC='start',DL=null,SAMPLE=null,SLIM=null;
+let TAB='train',PT='sets',W=null,WM='draft',ROOT=null,SYNC='start',DL=null,SAMPLE=null,SLIM=null;
 const ACT={},CHG={},INP={};
 let after=[],ROs=[];
 
@@ -106,7 +106,7 @@ setInterval(()=>{if(pending()){flush();netUI()}},20000);
 
 async function initDb(){const cl=window.claude;if(!cl||typeof cl.use!=='function'){setSync('local');return}
   cl.use('downloads').then(d=>{DL=d}).catch(()=>{});
-  cl.use('sample').then(async s=>{SAMPLE=s;if(s){try{SLIM=await s.limits()}catch(e){SLIM=null}}if(TAB==='health')refresh()}).catch(()=>{});
+  cl.use('sample').then(async s=>{SAMPLE=s;if(s){try{SLIM=await s.limits()}catch(e){SLIM=null}}}).catch(()=>{});
   setSync('connecting');
   let db=null,user=null;try{[db,user]=await Promise.all([cl.use('db'),cl.use('user')])}catch(e){}
   if(!db||!user){setSync('local');return}
@@ -238,8 +238,7 @@ function drawChart(fig,arr,o){const svg=fig.querySelector('svg'),tip=fig.querySe
     const hl=svg.querySelector('.hl');if(hl){hl.setAttribute('cx',b.x);hl.setAttribute('cy',b.y);hl.setAttribute('visibility','visible')}}}
 const legend=arr=>`<div class="leg">${arr.map((a,k)=>`<span><i style="background:${COLV[k%COLV.length]}"></i>${esc(a.name)}</span>`).join('')}</div>`;
 const refLink=k=>{const r=REFS[k];if(!r)return '';return r.u?`<a class="ref" href="${esc(r.u)}" target="_blank" rel="noopener">${esc(r.c)}</a>`:`<span class="ref">${esc(r.c)}</span>`};
-const gearBtn=`<button class="ib" data-a="tab" data-t="settings" aria-label="Settings">${ICON.gear}</button>`;
-const pageHead=t=>`<div class="ph"><h1>${t}</h1>${gearBtn}</div>`;
+const pageHead=t=>`<div class="ph"><h1>${t}</h1></div>`;
 const srcBtn=k=>REFS[k]?`<button class="src" data-a="ref" data-k="${k}">Source: ${esc(REFS[k].c.split(' \u00b7 ')[0])} \u203a</button>`:'';
 // Every study cited passes the inclusion bar systematic reviews use (see the Research sheet); guidelines and notes are labeled as such.
 const KIND={meta:'Meets study criteria',trial:'Meets study criteria',acute:'Meets study criteria',valid:'Meets study criteria',guide:'Official guideline, not a study',reg:'Regulator notice, not a study',ref:'Reference data, not a study',note:'Not a study'};
@@ -247,9 +246,9 @@ const refQual=k=>{const r=REFS[k];if(!r||!r.d)return '';const ok=['meta','trial'
 const refBox=k=>{const r=REFS[k];return r?`<div class="refbox"><b>${esc(r.t)}</b>${refQual(k)}<p>${esc(r.f)}</p>${refLink(k)}</div>`:''};
 
 function render(){ROs.forEach(r=>r.disconnect());ROs=[];after=[];
-  const V={train:vTrain,progress:vProgress,health:vHealth,mind:()=>{TAB='health';HT='mind';return vHealth()},history:vHistory,settings:vSettings};let html='';
+  const V={train:vTrain,progress:vProgress,history:vHistory,settings:vSettings};let html='';
   try{html=(V[TAB]||vTrain)()}catch(e){console.error(e);html=`<div class="card"><h2>Something went wrong</h2><p class="meta">${esc(e&&e.message)}</p></div>`}
-  $('#view').innerHTML=html;document.body.dataset.sec=TAB==='health'&&HT==='mind'?'mind':TAB;
+  $('#view').innerHTML=html;document.body.dataset.sec=TAB;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-current',String(b.dataset.t===TAB)));
   const a=after;after=[];a.forEach(f=>{try{f()}catch(e){console.error(e)}});POST.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 const POST=[netUI];
@@ -272,13 +271,8 @@ function planFor(k){if(oldRest(k))return 'rest';const td=today();
   for(let d=ymd(x);d<k;x.setDate(x.getDate()+1),d=ymd(x))if(d>=td&&!isRest(d))n++;
   return n%2?lt:OPP[lt]}
 const TN=t=>t==='upper'?'Upper':'Lower';
-function setupDone(){const p=C().profile;return !!(p.age||C().heightIn||p.bw0)}
-ACT.setup=()=>{openSheet(shHead('Finish setup')+`<p class="meta">Used for calorie estimates, BMI and lab takeaways. Saved only in your private data.</p>
-  <div class="g2"><label class="fl">Age<input class="in" id="pAge" inputmode="numeric"></label><label class="fl">Sex<select class="in" id="pSex"><option value="">Choose</option><option>male</option><option>female</option></select></label>
-  <label class="fl">Height (ft)<input class="in" id="pFt" inputmode="numeric" placeholder="5"></label><label class="fl">Height (in)<input class="in" id="pIn" inputmode="numeric" placeholder="10"></label></div>
-  <label class="fl">Typical bodyweight (lbs)<input class="in" id="pBw" inputmode="decimal"></label><button class="btn primary wide" data-a="setup-save">Save</button>`)};
-ACT['setup-save']=()=>{const p=C().profile;p.age=num($('#pAge').value);p.sex=$('#pSex').value;p.bw0=num($('#pBw').value);
-  const ft=num($('#pFt').value),inch=num($('#pIn').value);if(ft!=null)C().heightIn=ft*12+(inch||0);saveConfig();closeSheet();render();toast('Saved')};
+const usesBw=()=>[...C().days.upper,...C().days.lower].some(id=>X(id)&&X(id).bw);
+const setupDone=()=>!usesBw()||!!latestBw();
 function suppAdh(days){const sp=C().supps.length;if(!sp)return null;let t=0;for(let i=0;i<days;i++){const d=ymd(new Date(now()-i*DAY)),r=S.sx[d];if(r&&!r.deleted&&r.taken)t+=C().supps.filter(s=>r.taken[s.n]).length}return Math.round(t/(sp*days)*100)}
 function suppRow(){const sp=C().supps;if(!sp.length)return '';const r=S.sx[today()],tk=(r&&!r.deleted&&r.taken)||{};
   return `<div class="qrow"><div class="qh"><b>Supplements</b><span class="meta">${suppAdh(14)}% last 2 weeks</span></div><div class="chips">${sp.map((s,i)=>`<button class="tog${tk[s.n]?' on':''}" data-a="supp" data-i="${i}" aria-pressed="${!!tk[s.n]}">${tk[s.n]?ICON.check:''}${esc(s.n)}</button>`).join('')}</div></div>`}
@@ -316,10 +310,10 @@ function vTrain(){const t=new Date(),td=ymd(t);if(!SEL)SEL=td;const sd=pY(SEL),d
     else if(past)main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1><p class="meta">Nothing logged for this day.</p><button class="btn primary big" data-a="log-past" data-d="${SEL}" data-t="${plan}">Log this workout<small>Fill in what you did that day</small></button>${list(plan)}<div class="links"><button class="lnk" data-a="rest-day" data-d="${SEL}">Mark as rest day</button><button class="lnk" data-a="log-past" data-d="${SEL}" data-t="${other}">Log ${TN(other)} instead</button></div>`;
     else main=`<div class="lbl">${when}</div><h1>${TN(plan)} day</h1>${list(plan)}<div class="links"><button class="lnk" data-a="start" data-t="${plan}">Start it now</button><button class="lnk" data-a="rest-day" data-d="${SEL}">Make it a rest day</button></div><p class="meta">Targets update after each workout you log.</p>`}
   const rv=(dw===0||dw===1)&&isT?`<button class="qrow tl" data-a="review"><div class="qh"><b>Weekly review</b><span class="meta">Your ${dw===0?'week':'last week'} at a glance ${ICON.chev}</span></div></button>`:'';
-  return `<div class="ph sm"><span class="wordmark">Logbook</span><button class="net" data-a="net" hidden></button>${gearBtn}</div>${moveBanner()}${setupDone()?'':`<button class="banner" data-a="setup"><span class="grow"><b>Finish setup</b><br><small>Age, height and weight for calorie and lab estimates</small></span>${ICON.chev}</button>`}
+  return `<div class="ph sm"><span class="wordmark">Logbook</span><button class="net" data-a="net" hidden></button></div>${moveBanner()}${setupDone()?'':`<button class="banner" data-a="tab" data-t="settings"><span class="grow"><b>Add your bodyweight</b><br><small>In Settings, so pull-ups show your total load</small></span>${ICON.chev}</button>`}
   <div class="wkh"><button class="ib" data-a="wk" data-d="-1" aria-label="Previous week">${ICON.back}</button><span class="grow">${wkLabel}</span>${isT?'':'<button class="lnk" data-a="day-today">Today</button>'}<button class="ib" data-a="wk" data-d="1" aria-label="Next week">${ICON.chev}</button></div>
   <div class="week2" aria-label="Pick a day">${wk}</div>${isT?atGym():''}${main}${isT&&!lkd?lockerCard():''}
-  ${isT?`<div class="card quick">${suppRow()}<button class="qrow tl" data-a="sport-new"><div class="qh"><b>Log a game or cardio</b><span class="meta">Basketball, flag football ${ICON.chev}</span></div></button>${rv}</div>`:''}`}
+  ${isT&&(C().supps.length||rv)?`<div class="card quick">${suppRow()}${rv}</div>`:''}`}
 // Inside Claude only: point to the home-screen app and copy the backup for it in one tap.
 const APP_URL='https://arjun208shah-oss.github.io/planner/logbook/';
 function moveBanner(){if(!window.claude)return '';let hid=false;try{hid=!!localStorage.getItem('logbook.moveHidden')}catch(e){}if(hid)return '';
@@ -381,7 +375,7 @@ function targetLine(sg,m,e){const u=unitOf(m),WW=w=>u==='pin'?'pin '+fw(w):fw(w)
   const t={up:['up','Go up to '+WW(sg.w),`You hit ${sg.max} on every set${sg.missing?'':' at RPE '+sg.rpeMax+' or lower'}.`],grind:['','Stay at '+WW(sg.w),`You hit ${sg.max}, but it was a grind. Own it first.`],
     hold:['','Stay at '+WW(sg.w),`Beat ${reps} reps. Aim for ${sg.max}.`],down:['down','Drop to '+WW(sg.w),`A set fell below ${sg.min} reps last time.`]}[sg.kind];
   return `<div class="target ${t[0]}"><b>${esc(t[1])}</b><span>${esc(t[2])}${sg.uni&&sg.n>1?' Based on your weaker side.':''}</span><button class="lnk" data-a="why">Why?</button></div>`}
-function totTxt(e){const bw=(W&&W.bw)||latestBw(),w=num(e.sets[0]&&pick(e.sets[0],null)&&e.sets[0].w)||0;return bw?`Total load: ${fw(bw)} bodyweight + ${fw(w)} = ${fw(bw+w)} lbs`:'Log your bodyweight in Health to see total load.'}
+function totTxt(e){const bw=(W&&W.bw)||latestBw(),w=num(e.sets[0]&&pick(e.sets[0],null)&&e.sets[0].w)||0;return bw?`Total load: ${fw(bw)} bodyweight + ${fw(w)} = ${fw(bw+w)} lbs`:'Log your bodyweight in Settings to see total load.'}
 function exCard(e,i){const ex=X(e.id)||{name:e.name,mach:[]},m=M(e.m),u=unitOf(m);
   if(e.skip)return `<div class="exf"><h2>${esc(e.name)}</h2><p class="meta">Skipped for today.</p><button class="btn" data-a="unskip" data-i="${i}">Undo skip</button></div>`;
   const ms=ex.mach.map(M).filter(x=>x&&(!x.gone||x.id===e.m)).sort(hereFirst);
@@ -619,33 +613,28 @@ function vSets(tabs){const ws=weekStart(new Date()).getTime(),done=weekSets(ws,w
 ACT.pt=b=>{PT=b.dataset.v;render()};ACT.pm=b=>{P.metric=b.dataset.v;render()};ACT.pv=b=>{P.mode=b.dataset.v;render()};CHG.pex=t=>{P.ex=t.value;render()};
 
 // ---------------- History ----------------
-function vHistory(){const list=[...sessions().map(s=>({t:s.start,k:'l',s})),...items('sp').map(x=>({t:pY(x.date).getTime()+43200000,k:'g',x}))].sort((a,b)=>b.t-a.t);let mo='',html='';
-  for(const it of list){const d=new Date(it.t),m=MON[d.getMonth()]+' '+d.getFullYear();if(m!==mo){mo=m;html+=`<div class="lbl mo">${m}</div>`}
-    if(it.k==='l'){const s=it.s,n=s.ex.reduce((a,e)=>a+e.sets.length,0);html+=`<button class="li hcard" data-a="hs" data-id="${esc(s.id)}"><span class="badge">${s.type==='upper'?'U':'L'}</span><span class="grow"><b>${s.type==='upper'?'Upper':'Lower'}</b><small class="meta"> · ${esc(fD(s.start))}</small><br><small class="meta">${dur(s.end-s.start)} · ${n} sets${s.prs&&s.prs.length?` · <b class="prt">${s.prs.length} PR${s.prs.length>1?'s':''}</b>`:''}</small></span>${ICON.chev}</button>`}
-    else{const x=it.x;html+=`<button class="li hcard" data-a="sport-edit" data-id="${esc(x.id)}"><span class="badge g">G</span><span class="grow"><b>${esc(sportName(x))}</b><small class="meta"> · ${esc(fYd(x.date))}</small><br><small class="meta">${x.min} min${x.kcal?' · ~'+Math.round(x.kcal)+' kcal':''}${x.rpe!=null?' · effort '+x.rpe:''}</small></span>${ICON.chev}</button>`}}
-  return `${pageHead('History')}<button class="btn wide" data-a="review">Weekly review</button>${html||'<div class="card empty"><h2>Nothing yet</h2><p class="meta">Finished workouts and games show up here.</p></div>'}`}
+function vHistory(){const list=sessions();let mo='',html='';
+  for(const s of list){const d=new Date(s.start),m=MON[d.getMonth()]+' '+d.getFullYear();if(m!==mo){mo=m;html+=`<div class="lbl mo">${m}</div>`}
+    const n=s.ex.reduce((a,e)=>a+e.sets.length,0);html+=`<button class="li hcard" data-a="hs" data-id="${esc(s.id)}"><span class="badge">${s.type==='upper'?'U':'L'}</span><span class="grow"><b>${s.type==='upper'?'Upper':'Lower'}</b><small class="meta"> · ${esc(fD(s.start))}</small><br><small class="meta">${dur(s.end-s.start)} · ${n} sets${s.prs&&s.prs.length?` · <b class="prt">${s.prs.length} PR${s.prs.length>1?'s':''}</b>`:''}</small></span>${ICON.chev}</button>`}
+  return `${pageHead('History')}<button class="btn wide" data-a="review">Weekly review</button>${html||'<div class="card empty"><h2>Nothing yet</h2><p class="meta">Finished workouts show up here.</p></div>'}`}
 ACT.hs=b=>{const s=S.sessions[b.dataset.id];if(!s)return;
   openSheet(shHead(`${s.type==='upper'?'Upper':'Lower'} · ${esc(fD(s.start))}`)+`<p class="meta">${dur(s.end-s.start)} · ${s.ex.reduce((a,e)=>a+e.sets.length,0)} working sets${s.bw?' · bodyweight '+fw(s.bw):''}</p>${s.ex.map(e=>{const m=M(e.m),pr=(s.prs||[]).filter(p=>p.id===e.id);return `<div class="li col0"><div><b>${esc(e.name)}</b> <small class="meta">${esc(m?mLabel(m):'')}</small>${pr.length?' <i class="prc in">PR</i>':''}</div>${pr.map(p=>`<div class="meta prt">${esc((p.sd?p.sd+' · ':'')+prLine(p))}</div>`).join('')}<div class="meta">${e.skip?'Skipped':esc(setsTxt(e))}</div>${e.pain?`<div class="meta warnt">Pain note: ${esc(e.pain)}</div>`:''}</div>`}).join('')}<div class="col"><button class="btn" data-a="h-edit" data-id="${esc(s.id)}">Edit</button><button class="btn ghost" data-a="h-del" data-id="${esc(s.id)}">Delete workout</button></div>`)};
 ACT['h-edit']=b=>{const s=S.sessions[b.dataset.id];closeSheet();openWo('edit',clone(s))};
 ACT['h-del']=b=>{const id=b.dataset.id;ask('Delete this workout?','It will be removed from your history and charts.','Delete',()=>{removeItem('sessions',id);render()})};
 
 // ---------------- Settings ----------------
-function vSettings(){const c=C(),st=c.settings,p=c.profile,h=c.heightIn,dl=(day,lab)=>`<h3>${lab}</h3>${c.days[day].map((id,i)=>{const e=X(id);return e?`<div class="li"><button class="grow tl" data-a="ex-edit" data-id="${esc(id)}" data-day="${day}"><b>${esc(e.name)}</b><small class="meta">${e.uni?' · one arm':''}${e.bw?' · bodyweight':''}${e.m1?' · '+esc(e.m1):''}</small></button><button class="ib" data-a="ex-mv" data-day="${day}" data-i="${i}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>↑</button><button class="ib" data-a="ex-mv" data-day="${day}" data-i="${i}" data-d="1" aria-label="Move down"${i===c.days[day].length-1?' disabled':''}>↓</button></div>`:''}).join('')}<button class="btn sm" data-a="ex-add" data-day="${day}">${ICON.plus} Add exercise</button>`;
+function vSettings(){const c=C(),st=c.settings,dl=(day,lab)=>`<h3>${lab}</h3>${c.days[day].map((id,i)=>{const e=X(id);return e?`<div class="li"><button class="grow tl" data-a="ex-edit" data-id="${esc(id)}" data-day="${day}"><b>${esc(e.name)}</b><small class="meta">${e.uni?' · one arm':''}${e.bw?' · bodyweight':''}${e.m1?' · '+esc(e.m1):''}</small></button><button class="ib" data-a="ex-mv" data-day="${day}" data-i="${i}" data-d="-1" aria-label="Move up"${i===0?' disabled':''}>↑</button><button class="ib" data-a="ex-mv" data-day="${day}" data-i="${i}" data-d="1" aria-label="Move down"${i===c.days[day].length-1?' disabled':''}>↓</button></div>`:''}).join('')}<button class="btn sm" data-a="ex-add" data-day="${day}">${ICON.plus} Add exercise</button>`;
   return `${pageHead('Settings')}
-  <div class="card"><h2>Your data</h2><p class="meta" id="syncInfo">${esc(syncText())}</p><div class="row wrap"><button class="btn sm" data-a="export">Download backup</button><button class="btn sm" data-a="copy">Copy backup</button><button class="btn sm" data-a="import">Restore backup</button></div><input type="file" id="impF" accept="application/json,.json" data-c="import" hidden><p class="meta">Backups include everything except progress photos.</p></div>
-  <div class="card"><h2>Profile</h2><div class="g2"><label class="fl">Age<input class="in" data-c="prof" data-k="age" inputmode="numeric" value="${esc(p.age??'')}"></label><label class="fl">Sex<select class="in" data-c="prof" data-k="sex"><option value="">–</option><option${p.sex==='male'?' selected':''}>male</option><option${p.sex==='female'?' selected':''}>female</option></select></label>
-  <label class="fl">Height (ft)<input class="in" data-c="hgt" data-k="ft" inputmode="numeric" value="${h?Math.floor(h/12):''}"></label><label class="fl">Height (in)<input class="in" data-c="hgt" data-k="in" inputmode="numeric" value="${h?r1(h%12):''}"></label></div>
-  <label class="fl">Typical bodyweight (lbs), used until you log one<input class="in" data-c="prof" data-k="bw0" inputmode="decimal" value="${esc(p.bw0??'')}"></label></div>
+  <div class="card"><h2>Your data</h2><p class="meta" id="syncInfo">${esc(syncText())}</p><div class="row wrap"><button class="btn sm" data-a="export">Download backup</button><button class="btn sm" data-a="copy">Copy backup</button><button class="btn sm" data-a="import">Restore backup</button></div><input type="file" id="impF" accept="application/json,.json" data-c="import" hidden><p class="meta">Entries from the old Wellness tab are hidden, not deleted. Backups include them, except photos.</p></div>
+  ${bwCard()}
   <div class="card"><h2>Training rules</h2><div class="g2"><label class="fl">Rep range min<input class="in" data-c="rule" data-k="repMin" inputmode="numeric" value="${st.repMin}"></label><label class="fl">Rep range max<input class="in" data-c="rule" data-k="repMax" inputmode="numeric" value="${st.repMax}"></label>
   <label class="fl">RPE limit for adding weight<select class="in" data-c="rule" data-k="rpeMax">${[7,7.5,8,8.5,9,9.5,10].map(v=>`<option${v===st.rpeMax?' selected':''}>${v}</option>`).join('')}</select></label><label class="fl">Default working sets<input class="in" data-c="rule" data-k="sets" inputmode="numeric" value="${st.sets}"></label>
   <label class="fl">Rest timer (seconds)<input class="in" data-c="rule" data-k="rest" inputmode="numeric" value="${st.rest}"></label></div></div>
   <div class="card"><h2>Gym</h2><label class="fl">Current gym<select class="in" data-c="gym">${c.gyms.map(g=>`<option value="${esc(g.id)}"${g.id===c.gym?' selected':''}>${esc(g.name)}</option>`).join('')}</select></label><label class="tg"><input type="checkbox" data-c="gym-lk"${gymLk(c.gyms.find(g=>g.id===c.gym))?' checked':''}><span>Locker number and code on Train</span></label><div class="row"><button class="btn sm" data-a="gym-ren">Rename</button><button class="btn sm" data-a="gym-add">${ICON.plus} Add gym</button></div>${gymMoves()}</div>
-  <div class="card"><h2>Supplements</h2>${c.supps.map((s,i)=>`<div class="li"><input class="in" data-c="supp" data-i="${i}" data-k="n" value="${esc(s.n)}" aria-label="Name"><input class="in sm" data-c="supp" data-i="${i}" data-k="d" value="${esc(s.d)}" placeholder="Dose, e.g. 5 g" aria-label="Dose"><button class="ib" data-a="supp-rm" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`).join('')}<button class="btn sm" data-a="supp-add">${ICON.plus} Add supplement</button><p class="meta">Doses help the bloodwork notes, e.g. EPA+DHA per day for fish oil.</p></div>
+  <div class="card"><h2>Supplements</h2>${c.supps.map((s,i)=>`<div class="li"><input class="in" data-c="supp" data-i="${i}" data-k="n" value="${esc(s.n)}" aria-label="Name"><input class="in sm" data-c="supp" data-i="${i}" data-k="d" value="${esc(s.d)}" placeholder="Dose, e.g. 5 g" aria-label="Dose"><button class="ib" data-a="supp-rm" data-i="${i}" aria-label="Remove">${ICON.x}</button></div>`).join('')}<button class="btn sm" data-a="supp-add">${ICON.plus} Add supplement</button></div>
   <div class="card"><h2>Exercises</h2>${dl('upper','Upper')}${dl('lower','Lower')}</div>
   <div class="card"><h2>Research</h2><p class="meta">Every rule and note in the app, with its source.</p><button class="btn sm" data-a="research">Open research</button></div>
   <div class="card"><h2>Share or open on another device</h2><claude-share></claude-share><p class="meta">Your entries stay private even if you share this page.</p></div>`}
-CHG.prof=t=>{const k=t.dataset.k;C().profile[k]=k==='sex'?t.value:num(t.value);saveConfig()};
-CHG.hgt=t=>{const ft=num($('input[data-k="ft"]').value),inch=num($('input[data-k="in"]').value);C().heightIn=ft!=null?ft*12+(inch||0):null;saveConfig()};
 CHG.rule=t=>{const v=num(t.value);if(v==null)return;C().settings[t.dataset.k]=v;saveConfig();toast('Saved')};
 CHG.gym=t=>switchGym(t.value);
 CHG['gym-lk']=t=>{const g=C().gyms.find(g=>g.id===C().gym);if(!g)return;g.lockers=t.checked;saveConfig();toast(t.checked?'Locker fields on the Train page':'Locker fields hidden')};

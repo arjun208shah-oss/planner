@@ -3,15 +3,6 @@ const UPPER=[['Pec fly',0,'Chest'],['Shoulder press',0,'Delts','Triceps'],['Low-
 const LOWER=[['Cable ab crunches',0,'Abs'],['Leg extension',0,'Quads'],['Hamstring curls',0,'Hamstrings'],['Calf raises',0,'Calves'],['Adductor machine',0,'Adductors']];
 const MUSCLES=['Chest','Back','Delts','Biceps','Triceps','Forearms','Abs','Quads','Hamstrings','Glutes','Calves','Adductors'];
 const PARTS=['Neck','Shoulder','Chest','Upper back','Lower back','Elbow','Wrist / forearm','Biceps','Triceps','Abs','Hip','Glutes','Quads','Hamstrings','Knee','Calves','Ankle / foot','Adductors'];
-const SPARKS=['Progress / PRs','Clear goal','Deadline','Team / training partner','Music','Good sleep','Solid routine','Game / competition','Rest and recovery','Outdoors','Study win','Someone believed in me','Fresh start','Proving something'];
-const AREAS=['Gym','Studying','Mood & stress'];
-const SPORTS={
-  bb:{n:'Basketball',k:[['game','Pickup game',8.0],['general','General play',7.5],['casual','Non-game / casual',6.0],['drills','Drills / practice',9.3],['shoot','Shooting around',5.0]]},
-  ff:{n:'Flag football',k:[['game','Pickup game',8.0],['light','Light / casual',4.0]]},
-  ot:{n:'Other',k:[['other','Other activity',6.0]]}
-};
-const STD=['Glucose','HbA1c','Insulin','Creatinine','eGFR','BUN','Cystatin C','Sodium','Potassium','Chloride','CO2','Calcium','Magnesium','Total protein','Albumin','Globulin','Bilirubin','ALP','AST','ALT','GGT','CK','LDH','Uric acid','Total cholesterol','LDL-C','HDL-C','Non-HDL-C','Triglycerides','ApoB','Lp(a)','hs-CRP','WBC','RBC','Hemoglobin','Hematocrit','MCV','Platelets','Ferritin','Iron','Vitamin D','Vitamin B12','Folate','TSH','Free T4','Free T3','Testosterone','Free testosterone','SHBG','Estradiol','LH','FSH','Prolactin','Cortisol','DHEA-S'];
-
 function defaults(){
   const c={v:1,updatedAt:0,settings:{repMin:4,repMax:7,rpeMax:9,sets:2,rest:180},profile:{age:null,sex:'',bw0:null},heightIn:null,
     gym:'g1',gyms:[{id:'g1',name:'Main gym'}],days:{upper:[],lower:[]},ex:{},mach:{},
@@ -75,64 +66,9 @@ const REFS={
   schoenfeld17:{k:'meta',d:'Systematic review and meta-analysis of training trials',g:'Lifting',t:'Light and heavy loads build similar muscle; heavy loads build more 1RM strength',c:'Schoenfeld et al., 2017 · J Strength Cond Res 31(12):3508–3523',u:'https://doi.org/10.1519/JSC.0000000000002200',
     f:'Systematic review and meta-analysis of trials comparing loads at or below 60% of 1RM with heavier loads: muscle growth was similar, while 1RM strength gains favored heavy loads.',
     a:'Why 4–7 reps is a fine range: growth happens across loads; heavier sets help 1RM strength.'},
-  mclaren18:{k:'meta',d:'Systematic review and meta-analysis · 13 studies, 295 athletes',g:'Cardio',t:'Session effort × minutes tracks real training load',c:'McLaren et al., 2018 · Sports Medicine 48(3):641–658',u:'https://doi.org/10.1007/s40279-017-0830-z',
-    f:'Meta-analysis of 13 studies (295 team-sport athletes, 10,418 sessions): session-RPE load correlated very strongly with total distance covered (r = 0.79) and moderately to strongly with other external load measures.',
-    a:'Weekly training load on the Cardio tab.',q:'Team-sport athletes in organized training.'},
-  desouza19:{k:'meta',d:'Systematic review and meta-analysis',g:'Bloodwork',t:'Creatine didn’t harm kidney function in controlled studies',c:'de Souza e Silva et al., 2019 · J Ren Nutr 29(6):480–489',u:'https://doi.org/10.1053/j.jrn.2019.05.004',
-    f:'Systematic review and meta-analysis: across the included studies, the authors concluded that creatine at the doses and durations studied did not cause kidney damage.',
-    a:'Creatinine lab note.'},
-  muscleenz:{k:'note',d:'Physiology, not a study',g:'Bloodwork',t:'AST, ALT and CK also come from muscle',c:'Physiology, not a study',
-    f:'AST and ALT are found in skeletal muscle as well as the liver, and CK is mainly a muscle enzyme, so muscle strain from hard training can raise them. No controlled study met the app’s bar for how long the rise lasts.',
-    a:'Liver enzyme lab note.'},
-  bmi25:{k:'valid',d:'Measurement study · 622 athletes · BMI checked against measured body fat',g:'Body',t:'BMI over-reads muscular people',c:'Milanese et al., 2025 · Nutrients 17(5):908',u:'https://doi.org/10.3390/nu17050908',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11902134/',
-    f:'Standard BMI cut-offs labeled more than a quarter of these athletes overweight or obese; measured body fat put fewer than 4% in those groups.',
-    a:'BMI is shown for reference only.',q:'Male athletes; applies loosely to lifters.'},
-  compendium:{k:'ref',d:'Reference database built from published energy-cost measurements',g:'Cardio',t:'Calories from published activity values',c:'Herrmann et al., 2024 · J Sport Health Sci 13(1):6–12 (2024 Adult Compendium of Physical Activities)',u:'https://doi.org/10.1016/j.jshs.2023.10.010',
-    f:'MET values: basketball game 8.0, general 7.5, non-game 6.0, drills 9.3, shooting 5.0; touch/flag football 8.0 (light effort 4.0).',
-    a:'Calories use the standard MET formula: MET × 3.5 × bodyweight in kg ÷ 200, per minute.',
-    q:'Group averages that include your resting burn; your real number can differ a lot.'},
-  bp25:{k:'guide',d:'Clinical guideline · AHA/ACC',g:'Vitals',t:'Blood pressure categories',c:'2025 AHA/ACC High Blood Pressure Guideline · Hypertension 82(10):e212–e316',u:'https://doi.org/10.1161/HYP.0000000000000249',
-    f:'Normal is under 120/80; elevated 120–129 systolic and under 80; stage 1 is 130–139 or 80–89; stage 2 is 140/90 or higher. Unchanged from 2017.',
-    a:'Each reading gets its category. One reading isn’t a diagnosis; averages of home readings matter.',q:'Adult categories.'},
-  sleep15:{k:'guide',d:'Consensus guideline · AASM and SRS',g:'Vitals',t:'Adults need 7+ hours of sleep',c:'Watson et al., 2015 · J Clin Sleep Med 11(6):591–592 (AASM/SRS consensus)',u:'https://doi.org/10.5664/jcsm.4758',
+  sleep15:{k:'guide',d:'Consensus guideline · AASM and SRS',g:'Lifting',t:'Adults need 7+ hours of sleep',c:'Watson et al., 2015 · J Clin Sleep Med 11(6):591–592 (AASM/SRS consensus)',u:'https://doi.org/10.5664/jcsm.4758',
     f:'Consensus statement: adults should regularly sleep 7 or more hours a night; more than 9 may suit young adults or recovery from sleep debt.',
-    a:'Nights under 7 hours are flagged, and Mind patterns compare motivation after short and full nights.',q:'Need varies by person.'},
-  creat25:{k:'meta',d:'Systematic review and meta-analysis of 12 controlled studies',g:'Bloodwork',t:'Creatine nudges creatinine up',c:'Kabiri Naeini et al., 2025 · BMC Nephrology 26:622',u:'https://doi.org/10.1186/s12882-025-04558-6',
-    f:'Across 12 studies, creatine supplementation produced a small but significant rise in serum creatinine.',
-    a:'Flagged creatinine and eGFR show a creatine note when creatine is in your supplements.',q:'Small studies.'},
-  kdigo24:{k:'guide',d:'Clinical guideline · KDIGO',g:'Bloodwork',t:'Cystatin C when creatinine may mislead',c:'KDIGO 2024 CKD Guideline · Kidney International 105(4S)',u:'https://kdigo.org/wp-content/uploads/2024/03/KDIGO-2024-CKD-Guideline.pdf',
-    f:'The guideline starts with creatinine-based eGFR, and adds cystatin C when that estimate may be inaccurate, for example with unusual muscle mass or diet.',
-    a:'Suggested as a question for your doctor when creatinine is flagged.',q:'Clinical guideline.'},
-  jaha23:{k:'meta',d:'Dose–response meta-analysis of 90 randomized trials',g:'Bloodwork',t:'Omega-3 lowers triglycerides with dose',c:'Wang et al., 2023 · J Am Heart Assoc 12(11):e029512',u:'https://doi.org/10.1161/JAHA.123.029512',
-    f:'Triglycerides and non-HDL cholesterol fell roughly in proportion to daily EPA+DHA intake.',
-    a:'Lipid markers show a fish-oil note with your dose.',q:'Effects are larger in people with high triglycerides.'},
-  skulas11:{k:'trial',d:'Randomized, double-blind, placebo-controlled crossover · 8 weeks per phase',g:'Bloodwork',t:'Typical fish-oil doses may not move lipids',c:'Skulas-Ray et al., 2011 · Am J Clin Nutr 93(2):243–252',u:'https://doi.org/10.3945/ajcn.110.003871',u:'https://www.ncbi.nlm.nih.gov/pmc/articles/PMC3138218/',
-    f:'In adults with moderately high triglycerides, 3.4 g/day of EPA+DHA lowered triglycerides 27%, while 0.85 g/day showed no effect on lipids.',
-    a:'Same fish-oil note.',q:'8-week trial.'},
-  fda19:{k:'reg',d:'Regulatory safety notice · U.S. FDA',g:'Bloodwork',t:'Biotin can skew some lab tests',c:'FDA safety communication, updated 2019',u:'https://www.fda.gov/medical-devices/in-vitro-diagnostics/biotin-interference-troponin-lab-tests-assays-subject-biotin-interference',
-    f:'Biotin, common in supplements, can make some lab tests read falsely high or low, including hormone tests and troponin.',
-    a:'Thyroid and hormone markers show a biotin note when a multivitamin is in your supplements.',q:'Mostly a problem at high biotin doses; check your label.'},
-  noetel24:{k:'meta',d:'Network meta-analysis of 218 randomized trials',g:'Mind',t:'Exercise, including strength training, eases depression',c:'Noetel et al., 2024 · BMJ 384:e075847',u:'https://doi.org/10.1136/bmj-2023-075847',
-    f:'Network meta-analysis of 218 trials: walking or jogging, yoga and strength training reduced depression, with larger effects at higher intensity. Strength training was among the best tolerated.',
-    a:'Mind patterns compare your mood and motivation on training and non-training days.',q:'Trials of people with depression; responses vary.'},
-  gordon18:{k:'meta',d:'Meta-analysis of 33 randomized trials',g:'Mind',t:'Resistance training and depressive symptoms',c:'Gordon et al., 2018 · JAMA Psychiatry 75(6):566–576',u:'https://doi.org/10.1001/jamapsychiatry.2018.0572',
-    f:'33 randomized trials (1,877 people): resistance training cut depressive symptoms by a moderate amount, whatever the volume or strength gained.',
-    a:'Same pattern checks.',q:'Blinded trials showed smaller effects.'},
-  palmer24:{k:'meta',d:'Meta-analysis of 154 experiments',g:'Mind',t:'Sleep loss lowers positive mood',c:'Palmer et al., 2024 · Psychological Bulletin 150(4):440–463',u:'https://doi.org/10.1037/bul0000410',
-    f:'Meta-analysis of 154 experiments: every form of sleep loss tested reduced positive mood.',
-    a:'Patterns compare motivation after 7+ hour nights with shorter ones.',q:'Lab studies; everyday effects are often smaller.'},
-  ntoumanis21:{k:'meta',d:'Meta-analysis of 73 intervention studies',g:'Mind',t:'Wanting to beats having to',c:'Ntoumanis et al., 2021 · Health Psychology Review 15(2):214–244',u:'https://doi.org/10.1080/17437199.2020.1718529',
-    f:'73 intervention studies: building autonomous motivation (doing it because you value it) led to small gains in health behavior; pressured motivation didn’t.',
-    a:'Journal entries ask what you valued about a good stretch.',q:'Modest, varied effects.'},
-  sheeran25:{k:'meta',d:'Meta-analysis of 642 tests',g:'Mind',t:'If-then plans help you follow through',c:'Sheeran et al., 2025 · European Review of Social Psychology 36(1):162–194',u:'https://doi.org/10.1080/10463283.2024.2334563',
-    f:'Across 642 tests, implementation intentions improved goal outcomes, more so when written as if-then plans and rehearsed.',
-    a:'Claude may suggest an if-then plan in your takeaways.',q:'Effects vary by goal.'},
-  garrett24:{k:'meta',d:'Bayesian meta-analysis',g:'Mind',t:'One workout gives a small brain boost',c:'Garrett et al., 2024 · Communications Psychology 2:82',u:'https://doi.org/10.1038/s44271-024-00124-2',
-    f:'Bayesian meta-analysis in young adults: a single exercise session slightly improved cognitive performance and reaction time.',
-    a:'Study patterns compare your focus on days you trained or played with days you didn’t.',q:'Small, short-lived effect.'},
-  meta25:{k:'meta',d:'Umbrella review of 30 meta-analyses',g:'Mind',t:'Acute exercise and thinking: the big picture',c:'Meta-review of 30 meta-analyses, 2025 · Psychological Bulletin 151(2):240–259',u:'https://doi.org/10.1037/bul0000460',
-    f:'Pooling 383 studies, one exercise session improved cognitive function by a small-to-medium amount, including attention and executive function.',
-    a:'Same study pattern.',q:'Effects fade within hours.'},
+    a:'Shown as one thing to check when a lift stalls.',q:'Need varies by person.'},
   maeo21:{k:'trial',d:'Within-person trial, one leg per condition · 12 weeks · MRI',g:'Exercise guide',t:'Seated leg curls grew the hamstrings more than lying curls',c:'Maeo et al., 2021 · Med Sci Sports Exerc 53(4):825–837',u:'https://doi.org/10.1249/MSS.0000000000002523',
     f:'Twenty adults trained one leg on a seated curl and the other lying down for 12 weeks. Whole-hamstring volume rose 14% seated vs 9% lying; the hamstring heads that cross the hip grew more.',
     a:'Hamstring curl guide: seated, hips bent.'},
@@ -243,14 +179,3 @@ const GUIDE={
     spot:'Most adductor machines let you set the start width: set it so you feel a stretch.'}
 };
 
-// Notes attached to lab markers. need = supplement keyword that must be in your list.
-const LAB_NOTES=[
-  {keys:['creatinine','egfr','cystatin c'],need:/creatin/i,t:'Creatine and muscle raise creatinine',
-   b:'Creatine supplements and muscle mass raise serum creatinine without kidney damage, which can make creatinine-based eGFR look lower than it is. Cystatin C is far less affected by muscle and creatine.',refs:['creat25','desouza19','kdigo24']},
-  {keys:['ast','alt','ck','ldh','myoglobin'],t:'Lifting raises AST, ALT and CK',
-   b:'These enzymes also come from muscle, not just the liver, so hard training can raise them. Tell whoever orders the test about recent hard lifting; a retest after several rest days helps separate muscle from liver.',refs:['muscleenz'],log:true},
-  {keys:['triglycerides','non-hdl-c','ldl-c','hdl-c','total cholesterol'],need:/fish|omega/i,t:'Fish oil and triglycerides',
-   b:'Omega-3s lower triglycerides roughly in proportion to dose. About 0.85 g/day of EPA+DHA showed no lipid change in one trial, while 3.4 g/day lowered triglycerides 27%. Check your label for EPA+DHA per serving.',refs:['jaha23','skulas11']},
-  {keys:['tsh','free t4','free t3','testosterone','free testosterone','estradiol','cortisol','prolactin','ferritin','vitamin b12','folate','lh','fsh','shbg','dhea-s','troponin'],need:/multi|biotin/i,t:'Biotin can skew hormone tests',
-   b:'Many multivitamins contain biotin, which can make some lab tests read falsely high or low, including thyroid and hormone tests. Check your label and tell the lab if it has biotin.',refs:['fda19']}
-];

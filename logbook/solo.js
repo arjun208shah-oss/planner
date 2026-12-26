@@ -14,7 +14,7 @@ const soloAgo=t=>{const d=Math.floor((now()-t)/864e5);return d<1?'today':d===1?'
 syncText=function(){const lb=soloLastBackup();
   return 'Saved on this phone, and it works with no signal. If you delete the app or clear Safari’s website data, a backup is how you get your log back. '+(lb?'Last backup: '+soloAgo(lb)+'.':'No backup yet.')};
 
-// Progress photos live in IndexedDB (too big for the main store).
+// Progress photos from older versions live in IndexedDB. They're no longer shown, but stay in saved backups.
 const SOLO_DB=new Promise(res=>{try{const r=indexedDB.open('logbook',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 async function soloGet(k){const db=await SOLO_DB;if(!db)return null;
   return new Promise(res=>{try{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}})}
@@ -25,15 +25,6 @@ function soloSavePhotos(){clearTimeout(soloPhT);soloPhT=setTimeout(async()=>{con
 const soloSaveItem=saveItem;
 saveItem=function(k,id){soloSaveItem(k,id);if(k==='ph')soloSavePhotos()};
 soloGet('ph').then(v=>{if(v&&typeof v==='object'){S.ph=v;refresh()}});
-
-photosCard=function(){
-  const ph=items('ph').filter(p=>okImg(p.img)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const poses=[...new Set(ph.map(p=>p.pose))].filter(p=>ph.filter(x=>x.pose===p).length>1);
-  return `<div class="card"><div class="row"><h2 class="grow">Progress photos</h2><button class="btn sm" data-a="ph-add">${ICON.plus} Add</button></div><input type="file" id="phF" accept="image/*" data-c="phf" hidden>
-  ${ph.length?`<div class="pgrid">${ph.slice(0,12).map(p=>`<button class="pth" data-a="ph-view" data-id="${esc(p.id)}"><img src="${esc(p.img)}" alt="${esc(p.pose)} photo, ${esc(fYd(p.date))}"><small>${esc(fS(pY(p.date).getTime()))} · ${esc(p.pose)}</small></button>`).join('')}</div>`:'<p class="meta">Same spot, same light, same time of day makes comparisons fair.</p>'}
-  ${poses.length?`<div class="row wrap">${poses.map(p=>`<button class="btn sm" data-a="ph-cmp" data-v="${esc(p)}">Compare ${esc(p)}: first vs latest</button>`).join('')}</div>`:''}
-  <p class="meta">Kept only on this phone. They’re included when you save a backup.</p></div>`};
-ACT['ph-add']=()=>$('#phF').click();
-ACT['ph-save']=()=>{if(!PHD)return;PHD.date=$('#phDate').value||today();upsert('ph',PHD);PHD=null;closeSheet();render();toast('Photo saved')};
 
 // ---------- backups ----------
 function soloFullBackup(){const o=JSON.parse(backupJson());o.ph=S.ph;return JSON.stringify(o)}
@@ -59,7 +50,7 @@ vSettings=function(){let h=soloSettings();
   h=h.replace(/<div class="card"><h2>Share or open on another device<\/h2>[\s\S]*?<\/div>/,'');
   h=h.replace('<button class="btn sm" data-a="export">Download backup</button>','<button class="btn sm primary" data-a="export">Save backup</button>');
   h=h.replace('<button class="btn sm" data-a="import">Restore backup</button>','<button class="btn sm" data-a="import">Restore from file</button><button class="btn sm" data-a="imp-paste">Paste backup</button>');
-  h=h.replace('Backups include everything except progress photos.','Save backup includes progress photos. Copy backup leaves them out.');
+  h=h.replace('Entries from the old Wellness tab are hidden, not deleted. Backups include them, except photos.','Entries from the old Wellness tab are hidden, not deleted. Save backup includes them, photos too. Copy backup leaves the photos out.');
   return h};
 const soloTrain=vTrain;
 vTrain=function(){const h=soloTrain(),i=h.indexOf('</div>')+6;return h.slice(0,i)+soloBanner()+h.slice(i)};
@@ -71,11 +62,11 @@ ACT['solo-hi']=()=>{try{localStorage.setItem('logbook.welcomed','1')}catch(e){}r
 
 // ---------- Claude features: copy the request to Claude, paste the reply back ----------
 let SOLO_BR=null;
-function soloAsk(prompt,json){return new Promise((resolve,reject)=>{
+function soloAsk(prompt){return new Promise((resolve,reject)=>{
   const prevOpen=!$('#sw').hidden,prevHTML=$('#sheet').innerHTML,prevClose=onSheetClose;
   const finish=(ok,val)=>{SOLO_BR=null;onSheetClose=prevClose;if(prevOpen)$('#sheet').innerHTML=prevHTML;else{onSheetClose=null;closeSheet()}ok?resolve(val):reject(val)};
-  SOLO_BR={prompt,json,finish};
-  openSheet(shHead('Ask Claude')+`<ol class="brs"><li>Copy the request.</li><li>Open a Claude chat and paste it${json?', then attach your lab report (photos or a PDF)':''}.</li><li>Copy Claude’s whole reply and paste it below.</li></ol>
+  SOLO_BR={prompt,finish};
+  openSheet(shHead('Ask Claude')+`<ol class="brs"><li>Copy the request.</li><li>Open a Claude chat and paste it.</li><li>Copy Claude’s whole reply and paste it below.</li></ol>
   <div class="row wrap"><button class="btn primary" data-a="br-copy">Copy request</button><a class="btn" href="https://claude.ai/new" target="_blank" rel="noopener">Open Claude</a></div>
   <textarea class="in mono" id="brReq" rows="4" readonly hidden>${esc(prompt)}</textarea>
   <label class="fl">Claude’s reply<textarea class="in" id="brIn" data-in="br" rows="6" placeholder="Paste the reply here"></textarea></label>
@@ -83,7 +74,6 @@ function soloAsk(prompt,json){return new Promise((resolve,reject)=>{
   <div class="col"><button class="btn primary" data-a="br-save">Save reply</button><button class="btn ghost" data-a="br-cancel">Cancel</button></div>`);
   onSheetClose=()=>{const b=SOLO_BR;SOLO_BR=null;if(typeof prevClose==='function')try{prevClose()}catch(e){}if(b)reject({code:'cancelled'})};
 })}
-function soloJson(s){s=s.replace(/```(?:json)?/gi,'');const a=s.indexOf('{'),z=s.lastIndexOf('}');if(a<0||z<=a)return null;try{return JSON.parse(s.slice(a,z+1))}catch(e){return null}}
 ACT['br-copy']=()=>{const b=SOLO_BR;if(!b)return;
   const show=()=>{const r=$('#brReq');if(r){r.hidden=false;r.focus();r.select()}toast('Copy the request text, then paste it into Claude')};
   try{navigator.clipboard.writeText(b.prompt).then(()=>toast('Copied. Paste it into a Claude chat.'),show)}catch(e){show()}};
@@ -91,20 +81,9 @@ INP.br=()=>{const e=$('#brErr');if(e)e.hidden=true};
 ACT['br-save']=()=>{const b=SOLO_BR;if(!b)return;const v=($('#brIn').value||'').trim(),er=$('#brErr');
   const bad=m=>{er.textContent=m;er.hidden=false};
   if(!v)return bad('Paste Claude’s reply first.');
-  if(b.json){const d=soloJson(v);if(!d)return bad('That doesn’t look like what Claude sends back for a report. Copy the whole reply, including the part in curly braces { }.');b.finish(true,d)}
-  else b.finish(true,{text:v})};
+  b.finish(true,{text:v})};
 ACT['br-cancel']=()=>{const b=SOLO_BR;if(b)b.finish(false,{code:'cancelled'})};
-SAMPLE=function(prompt,o){if(o&&o.signal&&o.signal.aborted)return Promise.reject({code:'cancelled'});return soloAsk(prompt,false)};
-SAMPLE.json=function(prompt){return soloAsk(prompt,true)};
-SAMPLE.limits=async()=>({images:{maxCount:5}});
-SLIM={images:{maxCount:5}};
-labRead=async function(){if(isOff()){toast('You’re offline. Reading a report needs a connection.');return}
-  try{const d=await SAMPLE.json(extractPrompt('the attached')+'\nThe report is attached to this message (it may have several pages).');
-    const mk=(d&&Array.isArray(d.markers)?d.markers:[]).map(m=>({n:String(m.name||m.std||'').slice(0,80),std:String(m.std||m.name||'').slice(0,40),v:num(m.value),u:String(m.unit||'').slice(0,24),lo:num(m.low),hi:num(m.high),ref:String(m.ref||'').slice(0,60),p:String(m.panel||'').slice(0,40)})).filter(m=>m.n&&m.v!=null);
-    if(!mk.length){labFail('No lab values were found in that reply. Make sure the report was attached in Claude, then try again.');return}
-    LDRAFT={id:rid(),date:validDate(d.date)||today(),lab:String(d.lab||'').slice(0,80),fasting:d.fasting===true?true:d.fasting===false?false:null,markers:mk};labReview()}
-  catch(e){if(e&&e.code==='cancelled')return;labFail(errText(e))}};
-ACT['lab-up']=()=>labRead();
+SAMPLE=function(prompt,o){if(o&&o.signal&&o.signal.aborted)return Promise.reject({code:'cancelled'});return soloAsk(prompt)};
 
 // ---------- offline: cache the app itself ----------
 // Updates: iPhone resumes a home-screen app without reloading it, so check for a new version
