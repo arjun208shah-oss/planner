@@ -624,11 +624,27 @@ const mGoal=(m,plan)=>plan[m]>0?plan[m]:BAND.lo,mLvl=(v,g)=>v<=0?0:v<g/2?1:v<g?2
 function mapSay(done,plan){const pm=MUSCLES.filter(m=>plan[m]>0),hit=pm.filter(m=>done[m]>=plan[m]);
   if(MSEL){const g=mGoal(MSEL,plan),v=done[MSEL];return `<b>${MSEL}</b> · ${fw(v)} of ${fw(g)} ${plan[MSEL]>0?'planned sets':'sets (not in your plan)'}${v>=g?' · done':''}`}
   return `<b>${hit.length} of ${pm.length}</b> muscles have hit their planned sets. Tap one for its count.`}
-function mapCard(done,plan){return `<div class="card mm"><div class="row"><h2 class="grow">This week</h2></div>
-  <svg viewBox="40 90 1370 1270" role="img" aria-label="Muscle map, front and back. ${MUSCLES.map(m=>`${m} ${fw(done[m])} of ${fw(mGoal(m,plan))} sets`).join(', ')}"><path class="mb" d="${BODY.base}"/>${MUSCLES.map(m=>`<path class="mz l${mLvl(done[m],mGoal(m,plan))}${m===MSEL?' on':''}" data-a="mm" data-v="${m}" d="${BODY.m[m]}"/>`).join('')}</svg>
-  <p class="mm-s" role="status">${mapSay(done,plan)}</p><div class="mm-l"><span><i class="l0"></i>None</span><span><i class="l1"></i>Under half</span><span><i class="l2"></i>Half+</span><span><i class="l3"></i>Plan hit</span></div></div>`}
+// Strength view: change from the first to the latest session, always on the same machine and side (same numbers as the lift graph).
+// Machines are averaged by how often you came back to them, then lifts are averaged per muscle: main muscle counts 1, helper 0.5.
+// Pin-only machines are left out, since pin numbers aren't weights.
+let MMODE='w';
+const pct=v=>(Math.round(v)>0?'+':'')+(Math.round(v)||0)+'%',gLvl=g=>!g?0:g.v<5?1:g.v<15?2:3;
+function liftGain(id){let a=0,w=0;for(const l of series(id,'r','m')){if(l.unit==='pin')continue;const ok=l.pts.filter(q=>!q.hollow),p=ok.length>=2?ok:l.pts;if(p.length<2||!(p[0].raw>0))continue;
+    const n=p.length-1;a+=(p[n].raw/p[0].raw-1)*100*n;w+=n}
+  return w?a/w:null}
+function muscleGains(){const out={},acc={};for(const id of new Set(sessions().flatMap(s=>s.ex.map(e=>e.id)))){const ex=X(id);if(!ex)continue;const g=liftGain(id);if(g==null)continue;
+    for(const [m,w] of [[ex.m1,1],[ex.m2!==ex.m1?ex.m2:'',.5]])if(MUSCLES.includes(m)){const o=acc[m]||(acc[m]={a:0,w:0,l:[]});o.a+=g*w;o.w+=w;o.l.push({n:ex.name,g,w})}}
+  for(const m in acc)out[m]={v:acc[m].a/acc[m].w,l:acc[m].l.sort((a,b)=>b.w-a.w||b.g-a.g)};return out}
+function gainSay(G){const k=Object.keys(G),up=k.filter(m=>Math.round(G[m].v)>0);
+  if(MSEL){const g=G[MSEL];return g?`<b>${MSEL} ${pct(g.v)}</b><br>${g.l.map(x=>`${esc(x.n)} ${pct(x.g)}${x.w<1?' (helper)':''}`).join(' · ')}`:`<b>${MSEL}</b> · nothing to compare yet`}
+  return k.length?`<b>${up.length} of ${k.length}</b> muscles are stronger than when you started. Tap one for its lifts.`:'Do a lift twice on the same machine and its muscles light up here.'}
+function mapCard(done,plan){const st=MMODE==='s',G=st?muscleGains():null,lv=m=>st?gLvl(G[m]):mLvl(done[m],mGoal(m,plan)),lab=m=>st?`${m} ${G[m]?pct(G[m].v):'no comparison yet'}`:`${m} ${fw(done[m])} of ${fw(mGoal(m,plan))} sets`;
+  return `<div class="card mm"><div class="seg">${[['w','This week'],['s','Strength']].map(([v,t])=>`<button data-a="mmv" data-v="${v}" class="${MMODE===v?'on':''}" aria-pressed="${MMODE===v}">${t}</button>`).join('')}</div>
+  <svg viewBox="40 90 1370 1270" role="img" aria-label="Muscle map, front and back. ${MUSCLES.map(lab).join(', ')}"><path class="mb" d="${BODY.base}"/>${MUSCLES.map(m=>`<path class="mz l${lv(m)}${m===MSEL?' on':''}" data-a="mm" data-v="${m}" d="${BODY.m[m]}"/>`).join('')}</svg>
+  <p class="mm-s" role="status">${st?gainSay(G):mapSay(done,plan)}</p><div class="mm-l">${(st?['Not yet','Under 5%','5–15%','15%+']:['None','Under half','Half+','Plan hit']).map((t,i)=>`<span><i class="l${i}"></i>${t}</span>`).join('')}</div></div>`}
+ACT.mmv=b=>{MMODE=b.dataset.v;render()};
 ACT.mm=b=>{MSEL=MSEL===b.dataset.v?null:b.dataset.v;const ws=weekStart(new Date()).getTime();
-  $$('#view .mz').forEach(p=>p.classList.toggle('on',p.dataset.v===MSEL));$('#view .mm-s').innerHTML=mapSay(weekSets(ws,ws+7*DAY),plannedSets().week)};
+  $$('#view .mz').forEach(p=>p.classList.toggle('on',p.dataset.v===MSEL));$('#view .mm-s').innerHTML=MMODE==='s'?gainSay(muscleGains()):mapSay(weekSets(ws,ws+7*DAY),plannedSets().week)};
 function vProgress(){const ws=weekStart(new Date()).getTime(),done=weekSets(ws,ws+7*DAY),pl=plannedSets(),P2=pl.week,f=v=>Math.min(v,BAND.max)/BAND.max*100;
   const low=MUSCLES.filter(m=>P2[m]>0&&P2[m]<BAND.lo),inr=MUSCLES.filter(m=>P2[m]>=BAND.lo&&P2[m]<=BAND.hi),hi=MUSCLES.filter(m=>P2[m]>BAND.hi),none=MUSCLES.filter(m=>P2[m]===0),heavy=MUSCLES.filter(m=>pl.per[m]>BAND.sess);
   const topSess=MUSCLES.reduce((a,m)=>pl.per[m]>pl.per[a]?m:a,MUSCLES[0]);

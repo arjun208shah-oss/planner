@@ -1,6 +1,6 @@
 // Keeps Logbook working with no signal: every file is stored on the phone,
 // served from there first, and refreshed in the background when online.
-const V='logbook-3554cfac81';
+const V='logbook-8fba6e81b2';
 const FILES=["./", "app.js", "bodymap.js", "data.js", "extras.js", "fonts.css", "fonts/LICENSE-Inter.txt", "fonts/LICENSE-RussoOne.txt", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-500-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/inter-latin-700-normal.woff2", "fonts/russo-one-latin-400-normal.woff2", "icon-180.png", "icon-192.png", "icon-512.png", "index.html", "manifest.webmanifest", "solo.js", "style.css"];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('logbook-')&&k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
